@@ -6,7 +6,7 @@
  * - Hỗ trợ lệnh từ UI: SKIP_WAITING, PRECACHE_URLS.
  */
 
-const CACHE_NAME = 'vanhnahub-shell-v1.1.1';
+const CACHE_NAME = 'vanhnahub-shell-v1.1.2';
 
 const CORE_SHELL = [
   './',
@@ -81,8 +81,13 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Điều hướng HTML: ưu tiên mạng, offline rơi về cache tương ứng hoặc index.html của Hub
-  if (request.mode === 'navigate') {
+  // Điều hướng HTML (kể cả iframe ứng dụng con & metadata phiên bản): ưu tiên mạng để luôn nhận bản mới
+  if (
+    request.mode === 'navigate' ||
+    request.destination === 'document' ||
+    request.destination === 'iframe' ||
+    url.pathname.endsWith('/vanhnahub-meta.json')
+  ) {
     event.respondWith(
       fetch(request)
         .then((res) => {

@@ -212,21 +212,25 @@ export function WorkspaceHost({
                     ].join('\n');
                   } else if (app.id === 'yibohuy') {
                     css = [
-                      '.pwa-banner { display: none !important; }',
+                      'html body #pwa-banner, html body .pwa-banner { display: none !important; }',
                       '@media (max-width: 768px) {',
-                      '  .bottom-nav {',
+                      '  html body nav.bottom-nav#bottom-nav, html body .bottom-nav {',
                       '    position: sticky !important;',
                       '    top: 0 !important;',
                       '    bottom: auto !important;',
+                      '    left: 0 !important;',
+                      '    right: 0 !important;',
+                      '    width: 100% !important;',
                       '    border-top: 0 !important;',
-                      '    border-bottom: 2px solid rgba(255,217,61,0.4) !important;',
-                      '    padding: 0.3rem 0.5rem !important;',
+                      '    border-bottom: 2px solid rgba(255,217,61,0.45) !important;',
+                      '    padding: 0.25rem 0.5rem !important;',
                       '    box-shadow: 0 2px 10px rgba(0,0,0,0.06) !important;',
+                      '    z-index: 120 !important;',
                       '  }',
-                      '  .bottom-nav-item { flex-direction: row !important; min-height: 40px !important; gap: 6px !important; }',
-                      '  .bottom-nav-icon { font-size: 1.05rem !important; }',
-                      '  .bottom-nav-label { font-size: 0.8rem !important; }',
-                      '  body { padding-bottom: 18px !important; }',
+                      '  html body .bottom-nav-item { flex-direction: row !important; min-height: 40px !important; gap: 6px !important; }',
+                      '  html body .bottom-nav-icon { font-size: 1.05rem !important; }',
+                      '  html body .bottom-nav-label { font-size: 0.82rem !important; }',
+                      '  html body { padding-bottom: 18px !important; }',
                       '}'
                     ].join('\n');
                   }
