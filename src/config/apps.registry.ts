@@ -150,7 +150,7 @@ export const INSTALLED_APPS: EcosystemApp[] = [
     tagline: '24 công cụ văn bản, ảnh, PDF, VietQR & dữ liệu cục bộ',
     description:
       'Hộp công cụ xử lý nhanh chạy hoàn toàn trên trình duyệt — không gửi dữ liệu ra máy chủ, không CDN, dán ảnh bằng Ctrl+V và tìm nhanh bằng Ctrl+K.',
-    version: 'v3.2.0',
+    version: 'v3.2.1',
     status: 'installed',
     accentVar: 'var(--app-cleanbox)',
     softBgVar: 'var(--app-cleanbox-soft)',
@@ -438,7 +438,7 @@ export const INSTALLED_APPS: EcosystemApp[] = [
     tagline: 'Khám phá thời tiết vui nhộn dành cho trẻ em',
     description:
       'Ứng dụng thời tiết trực quan giúp các bạn nhỏ tìm hiểu nắng, mưa, gió, nhiệt độ và gợi ý trang phục phù hợp theo từng thành phố.',
-    version: 'v1.0.0',
+    version: 'v1.0.1',
     status: 'installed',
     accentVar: 'var(--app-yibohuy)',
     softBgVar: 'var(--app-yibohuy-soft)',
@@ -447,7 +447,7 @@ export const INSTALLED_APPS: EcosystemApp[] = [
     avatarUrl: './apps/yibohuy/icon-192.png',
     repoUrl: 'https://github.com/vietanhnguyenkhac29-tech/YIBOHUY-the-weather-app-for-children',
     repoSlug: 'vietanhnguyenkhac29-tech/YIBOHUY-the-weather-app-for-children',
-    pinnedCommit: '27e57bb0295da9b2f71280469223216ce65a21cc',
+    pinnedCommit: '79f086c3391297d439404b6b82128b1fac6f7f19',
     entryUrl: './apps/yibohuy/index.html',
     fallbackUrl: 'https://vietanhnguyenkhac29-tech.github.io/YIBOHUY-the-weather-app-for-children/',
     allowPermissions: 'geolocation; fullscreen',

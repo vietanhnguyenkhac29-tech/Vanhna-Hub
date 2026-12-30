@@ -200,17 +200,40 @@ export function WorkspaceHost({
               allow={app.allowPermissions}
               referrerPolicy="no-referrer"
               onLoad={(e) => {
-                // Ẩn thanh bottom-nav trùng của CleanBox khi chạy nhúng (Mobile & Split View)
-                if (app.id !== 'cleanbox') return;
+                // Tinh chỉnh gọn không xâm lấn khi chạy nhúng trong Hub
                 try {
                   const doc = e.currentTarget.contentDocument;
                   if (!doc || doc.getElementById('vanhnahub-embed-style')) return;
+                  let css = '';
+                  if (app.id === 'cleanbox') {
+                    css = [
+                      '.mobile-bottom-nav { display: none !important; }',
+                      '.main-area { padding-bottom: 24px !important; }'
+                    ].join('\n');
+                  } else if (app.id === 'yibohuy') {
+                    css = [
+                      '.pwa-banner { display: none !important; }',
+                      '@media (max-width: 768px) {',
+                      '  .bottom-nav {',
+                      '    position: sticky !important;',
+                      '    top: 0 !important;',
+                      '    bottom: auto !important;',
+                      '    border-top: 0 !important;',
+                      '    border-bottom: 2px solid rgba(255,217,61,0.4) !important;',
+                      '    padding: 0.3rem 0.5rem !important;',
+                      '    box-shadow: 0 2px 10px rgba(0,0,0,0.06) !important;',
+                      '  }',
+                      '  .bottom-nav-item { flex-direction: row !important; min-height: 40px !important; gap: 6px !important; }',
+                      '  .bottom-nav-icon { font-size: 1.05rem !important; }',
+                      '  .bottom-nav-label { font-size: 0.8rem !important; }',
+                      '  body { padding-bottom: 18px !important; }',
+                      '}'
+                    ].join('\n');
+                  }
+                  if (!css) return;
                   const style = doc.createElement('style');
                   style.id = 'vanhnahub-embed-style';
-                  style.textContent = [
-                    '.mobile-bottom-nav { display: none !important; }',
-                    '.main-area { padding-bottom: 24px !important; }'
-                  ].join('\n');
+                  style.textContent = css;
                   doc.head.appendChild(style);
                 } catch {
                   // Bỏ qua an toàn nếu trình duyệt hạn chế truy cập frame
