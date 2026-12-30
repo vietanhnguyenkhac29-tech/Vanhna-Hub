@@ -3,7 +3,11 @@
   "version": "1.0.1",
   "private": true,
   "description": "Vanhna Hub — A calm, offline-first personal app hub uniting VANHMICO and CleanBox across Web PWA, Desktop (Electron), and Mobile (Capacitor).",
-  "author": "Vanhna",
+  "author": {
+    "name": "Nguyen Khac Viet Anh (Vanhna)",
+    "email": "vietanhnguyenkhac29@gmail.com"
+  },
+  "desktopName": "vanhna-hub",
   "type": "module",
   "main": "desktop/main.cjs",
   "scripts": {

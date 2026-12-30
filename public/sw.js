@@ -6,7 +6,7 @@
  * - Hỗ trợ lệnh từ UI: SKIP_WAITING, PRECACHE_URLS.
  */
 
-const CACHE_NAME = 'vanhnahub-shell-v1.0.0';
+const CACHE_NAME = 'vanhnahub-shell-v1.0.2';
 
 const CORE_SHELL = [
   './',

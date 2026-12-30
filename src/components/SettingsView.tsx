@@ -109,10 +109,12 @@ export function SettingsView({ settings, onUpdateSettings, onToast }: SettingsVi
                       <span key={c} className="swatch-dot" style={{ background: c }} />
                     ))}
                   </span>
-                  <span style={{ fontSize: 'var(--text-sm)', fontWeight: 700, color: 'var(--text-primary)' }}>
-                    {opt.label}
+                  <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+                    <span style={{ fontSize: 'var(--text-sm)', fontWeight: 700, color: 'var(--text-primary)' }}>
+                      {opt.label}
+                    </span>
+                    <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{opt.desc}</span>
                   </span>
-                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{opt.desc}</span>
                 </button>
               ))}
             </div>

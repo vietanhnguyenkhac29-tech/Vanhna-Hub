@@ -204,6 +204,7 @@ export function App() {
       const next = !prev;
       if (next) {
         setMountedAppIds(['vanhmico', 'cleanbox']);
+        setSidebarCollapsed(true);
         addToast('Đã bật chế độ chia đôi: kéo thanh giữa để chỉnh tỷ lệ.', 'info');
       }
       return next;

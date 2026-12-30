@@ -4,9 +4,9 @@
 
 # Vanhna Hub
 
-**One calm space. Every essential Vanhna app. 100% local & offline-ready.**
+**One calm, extensible super-app hub for your entire software ecosystem.**
 
-Inspired by the simplicity of Google One — reimagined as a gentle, eye-friendly, ad-free personal workspace uniting **VANHMICO** and **CleanBox** across Web, Desktop, and Mobile.
+Inspired by the effortless familiarity of Google One — reimagined as a gentle, eye-friendly, ad-free, **100% local & offline-first** launcher and workspace designed to unite **all current and future Vanhna apps** across Web, Desktop, and Mobile.
 
 <p>
   <a href="https://vietanhnguyenkhac29-tech.github.io/Vanhna-Hub/"><img src="https://img.shields.io/badge/Try_Now-Live_Web_App-2f6f62?style=for-the-badge&logo=githubpages&logoColor=white" alt="Open Live Web App" /></a>
@@ -15,20 +15,21 @@ Inspired by the simplicity of Google One — reimagined as a gentle, eye-friendl
 </p>
 
 <p>
+  <img src="https://img.shields.io/badge/Architecture-Plugin--Style_Registry-2f6f62?style=flat-square" alt="Extensible Registry" />
   <img src="https://img.shields.io/badge/Offline-100%25_Local--First-2e7556?style=flat-square" alt="Offline-First" />
   <img src="https://img.shields.io/badge/Privacy-No_Account_Required-2f6f62?style=flat-square" alt="No Account Required" />
-  <img src="https://img.shields.io/badge/Design-Warm_Linen_%7C_Sepia_%7C_Soft_Dusk-a87228?style=flat-square" alt="Calm Themes" />
+  <img src="https://img.shields.io/badge/Themes-Warm_Linen_%7C_Sepia_%7C_Soft_Dusk-a87228?style=flat-square" alt="Calm Themes" />
   <img src="https://img.shields.io/badge/License-MIT-665f87?style=flat-square" alt="MIT License" />
 </p>
 
 <p>
   <a href="#why-vanhna-hub">Why Vanhna Hub</a> ·
   <a href="#preview">Preview</a> ·
-  <a href="#included-apps">Included Apps</a> ·
-  <a href="#features">Features</a> ·
+  <a href="#platform-capabilities">Capabilities</a> ·
+  <a href="#currently-integrated-apps">Integrated Apps</a> ·
+  <a href="#adding-new-apps">Add More Apps</a> ·
   <a href="#automatic-app-sync">Auto-Sync</a> ·
-  <a href="#install-everywhere">Install</a> ·
-  <a href="#development">Development</a>
+  <a href="#install-everywhere">Install</a>
 </p>
 
 </div>
@@ -37,11 +38,11 @@ Inspired by the simplicity of Google One — reimagined as a gentle, eye-friendl
 
 ## Why Vanhna Hub?
 
-Instead of juggling separate tabs, bookmarks, and backups, **Vanhna Hub** brings your favorite Vanhna tools into one serene, unified shell:
+Great independent apps often live scattered across bookmarks, devices, and separate tabs — each with its own settings, backups, and update cycle. **Vanhna Hub** provides a single, serene home built to grow alongside every software project you create:
 
-| Gentle on the Eyes | Familiar & Fast | Works Everywhere | Truly Private |
+| Built to Scale | Gentle on the Eyes | Familiar & Fast | Truly Private |
 | :--- | :--- | :--- | :--- |
-| Warm Linen, Sepia, and Soft Dusk palettes — never blinding white or harsh pure black. | Google One–inspired overview, 9-dot app switcher, and instant `Ctrl + K` search across 27 tools. | Responsive Web PWA plus Electron Desktop (`Windows`/`macOS`/`Linux`) and Capacitor Mobile (`Android`/`iOS`). | No sign-in, no cloud lock-in, no ads, no telemetry. All data stays on your device. |
+| Registry-driven architecture plugs new web/PWA apps in via config — no shell rewrite needed. | Warm Linen, Reading Sepia, and Soft Dusk themes — never harsh white glare or pure black. | Google One–inspired layout, 9-dot app switcher, and instant diacritic-free `Ctrl + K` search. | Zero ads, zero sign-in, zero telemetry. Every byte stays strictly on your own device. |
 
 ---
 
@@ -52,65 +53,92 @@ Instead of juggling separate tabs, bookmarks, and backups, **Vanhna Hub** brings
     <td align="center" valign="top" width="76%">
       <img src="./docs/showcase/desktop-home.png" alt="Vanhna Hub Desktop Home" width="100%" />
       <br /><strong>Desktop Home (1440×900)</strong>
-      <br /><sub>Personal greeting, live device storage ring, pinned shortcuts, and real app avatars</sub>
+      <br /><sub>Personal greeting, live device storage ring, pinned shortcuts, and official app avatars</sub>
     </td>
     <td align="center" valign="top" width="24%">
       <img src="./docs/showcase/mobile-home.png" alt="Vanhna Hub Mobile Home" width="100%" />
       <br /><strong>Mobile Home (390×844)</strong>
-      <br /><sub>Airy spacing with floating bottom navigation</sub>
+      <br /><sub>Airy touch layout with floating bottom navigation and drawer menu</sub>
     </td>
   </tr>
 </table>
 
 <p align="center">
   <img src="./docs/showcase/desktop-install.png" alt="Cross-Platform Install Center" width="84%" />
-  <br /><sub><strong>Smart Cross-Platform Install Center</strong> — automatically detects your OS and guides setup</sub>
+  <br /><sub><strong>Cross-Platform Install Center</strong> — detects your OS automatically and guides setup on every device</sub>
 </p>
 
 ---
 
-## Included Apps
+## Platform Capabilities
 
-Vanhna Hub stays intentionally focused with the **2 core bundled apps**, pinned by verified commit SHA in [`apps-lock.json`](./apps-lock.json) for rock-solid offline stability:
-
-| App | Version | Highlights |
-| :--- | :--- | :--- |
-| <img src="./public/apps/vanhmico/assets/icons/icon-192.png" width="32" align="absmiddle" /> &nbsp;**[VANHMICO](https://github.com/vietanhnguyenkhac29-tech/Vanhmico)** | `v1.0.9 · SW 1.10.1` | 60 speech pronunciation lessons, 60 sign-language guides with MediaPipe tracking, and a 60-card AAC communication board with custom photo cards (`VI / EN / JA`). |
-| <img src="./public/apps/cleanbox/assets/icon-192.png" width="32" align="absmiddle" /> &nbsp;**[CleanBox](https://github.com/vietanhnguyenkhac29-tech/CleanBox)** | `v3.2.0` | 24 zero-CDN local tools for text cleanup, diffing, passwords, image compression, PDF merge, ID redaction, VietQR, JSON/CSV, hashing/JWT, unit conversion, and ZIP archives. |
-
----
-
-## Features
-
-- **Real Official App Avatars:** VANHMICO and CleanBox display their official icons across Home cards, the 9-dot App Switcher, Sidebar, Command Palette, Recent Activity, and Split View bar (with automatic SVG fallback).
-- **Keep-Alive Workspace:** Switching between VANHMICO and CleanBox preserves your active work without reloading.
-- **Side-by-Side Split View (`Alt + S`):** Run VANHMICO and CleanBox simultaneously with a draggable divider on desktop screens.
-- **Global Diacritic-Free Search (`Ctrl + K`):** Find both apps and all 27 sub-tools instantly (e.g., `vietqr`, `cccd`, `phat am`, `aac`). Pin favorites right to Home.
-- **Unified Backup & Restore (`.vanhnahub.json`):** Export or restore Hub preferences, VANHMICO settings & IndexedDB custom AAC cards, and CleanBox notes/themes in one validated file (PIN codes are excluded for safe device transfers).
-- **Local Storage Ring:** Measures real browser storage usage and lets you clear temporary offline caches without touching user notes or AAC photo cards.
-- **Companion Lock (`Alt + L`):** Hold-to-unlock (3 seconds) or optional salted SHA-256 PIN (4–6 digits) to prevent accidental taps when handing a device to children or family members.
-- **Personal Greeting:** Customize your welcome name locally right on the Home screen.
-- **3 Calm Eye-Friendly Themes:** Switch anytime between **Warm Linen**, **Reading Sepia**, and **Soft Dusk** (or follow OS preference), plus font scaling (`Normal / Large / Extra Large`) and spacing density (`Airy / Cozy`).
+- **Modular App Launcher & 9-Dot Switcher:** Navigate effortlessly between Home, every integrated app, Storage & Backup, Install Center, and Settings — just like a unified OS hub.
+- **Keep-Alive Multi-App Workspace:** Switch between apps without losing drafts, selections, or active state.
+- **Side-by-Side Split View (`Alt + S`):** Run two apps in parallel with a smooth draggable divider on desktop and wide tablets.
+- **Global Diacritic-Free Search (`Ctrl + K`):** Indexes every integrated app and sub-tool automatically (supports Vietnamese with or without accents) and lets you pin favorites right to Home.
+- **Unified Backup & Restore (`.vanhnahub.json`):** Bundles Hub preferences plus each app's `localStorage` / `IndexedDB` namespaces into a single schema-validated archive (excluding PIN hashes for safe device transfers).
+- **Local Storage Ring:** Measures actual on-device usage and lets you clear temporary offline caches without ever risking user data.
+- **Companion Lock (`Alt + L`):** 3-second hold unlock or optional salted SHA-256 PIN (4–6 digits) to keep focus inside an active app when sharing a device.
+- **Accessibility & Visual Comfort:** 3 calm color themes (**Warm Linen**, **Reading Sepia**, **Soft Dusk**), dynamic font scaling (`Normal / Large / Extra Large`), layout density (`Airy / Cozy`), reduced-motion mode, and full responsive support from `320px` phones to ultrawide monitors.
+- **Non-Intrusive Preference Sync:** Automatically propagates compatible theme/accessibility settings into integrated apps without modifying their upstream source code.
+- **Official App Avatars:** Renders each app's native icon across cards, switcher menus, sidebars, search results, recent history, and split-view headers (with clean SVG fallback).
 
 ---
 
-## Automatic App Sync (How Updates Work)
+## Currently Integrated Apps
 
-Wondering what happens when **CleanBox** or **VANHMICO** ships an update? **Vanhna Hub handles it on two layers:**
+Vanhna Hub grows incrementally. **Wave 1** integrates two production apps (pinned by verified commit SHA in [`apps-lock.json`](./apps-lock.json)) while keeping the UI clean and uncluttered until you choose to add more:
 
-1. **Automated Cloud Sync (`sync-ecosystem.yml`):**
-   - A GitHub Actions workflow runs **daily** (and on manual trigger / webhook dispatch).
-   - It fetches the latest commits from `VANHMICO` and `CleanBox`, runs `node scripts/sync-apps.mjs --latest`, verifies TypeScript + Vitest + offline production build (`npm run verify`), updates `apps-lock.json`, and commits cleanly to `main` — triggering automatic **GitHub Pages** redeployment.
+| App | Version | Category | Summary |
+| :--- | :--- | :--- | :--- |
+| <img src="./public/apps/vanhmico/assets/icons/icon-192.png" width="32" align="absmiddle" /> &nbsp;**[VANHMICO](https://github.com/vietanhnguyenkhac29-tech/Vanhmico)** | `v1.0.9 · SW 1.10.1` | Accessibility & Speech | 60 pronunciation lessons, 60 sign-language guides with MediaPipe tracking, and a 60-card AAC communication board with custom photo cards (`VI / EN / JA`). |
+| <img src="./public/apps/cleanbox/assets/icon-192.png" width="32" align="absmiddle" /> &nbsp;**[CleanBox](https://github.com/vietanhnguyenkhac29-tech/CleanBox)** | `v3.2.0` | Everyday Utilities | 24 zero-CDN local tools for text cleanup, diffing, passwords, image compression, PDF merge, ID redaction, VietQR, JSON/CSV, hashing/JWT, unit conversion, and ZIP archives. |
+
+> *Future ecosystem apps (utilities, learning, finance, translation, media, etc.) can be plugged into Vanhna Hub anytime without changing the Hub core.*
+
+---
+
+## Adding New Apps
+
+Plugging a new static Web/PWA app into Vanhna Hub takes **3 simple steps**:
+
+1. **Declare the upstream source** in [`apps-lock.json`](./apps-lock.json):
+   ```json
+   "my-new-app": {
+     "repo": "owner/my-new-app",
+     "branch": "main",
+     "commit": "<pinned-commit-sha>",
+     "version": "1.0.0",
+     "targetDir": "public/apps/my-new-app",
+     "excludePaths": [".git", ".github", "README.md"]
+   }
+   ```
+2. **Sync the clean bundle** locally (same-origin for 100% offline & backup support):
+   ```bash
+   npm run sync-apps
+   ```
+3. **Register its metadata & shortcuts** in [`src/config/apps.registry.ts`](./src/config/apps.registry.ts) (`id`, `name`, `avatarUrl`, `entryUrl`, `allowPermissions`, `storageKeys`, and searchable `shortcuts`), then run `npm run verify`.
+
+The Hub automatically picks up the new app in the **Home grid**, **Sidebar**, **9-dot App Switcher**, **Global Search**, **Update Checker**, and **Unified Backup**.
+
+---
+
+## Automatic App Sync
+
+Whenever any integrated app receives an update upstream, **Vanhna Hub stays in sync through two layers**:
+
+1. **Automated GitHub Actions Sync ([`sync-ecosystem.yml`](./.github/workflows/sync-ecosystem.yml)):**
+   - Runs **daily** on schedule, on **manual trigger**, or **instantly via webhook** (`repository_dispatch` with event `ecosystem-app-updated`).
+   - Syncs updated commits via `node scripts/sync-apps.mjs --latest`, runs full TypeScript + Vitest + offline verification (`npm run verify`), updates `apps-lock.json`, and commits to `main` — triggering automatic **GitHub Pages** redeployment.
 2. **In-App Update Checker:**
-   - Click **"Check for updates" (`Kiểm tra cập nhật`)** on the Home screen to compare bundled commit SHAs (`vanhnahub-meta.json`) against the latest upstream commits on GitHub via the public API.
-   - Displays **Up to date** or **Update available** with the latest commit message and changelog link (gracefully offline-safe).
+   - Click **"Check for updates" (`Kiểm tra cập nhật`)** on Home to compare every bundled app's `vanhnahub-meta.json` commit SHA against the latest commit on GitHub using the public API (gracefully offline-safe).
 
-### Optional: Instant Sync Webhook from CleanBox or VANHMICO
+### Optional: Instant Push Trigger from Any Child App
 
-To update Vanhna Hub the exact moment you push to CleanBox or VANHMICO, add this step to the child repo's GitHub Actions workflow (using a PAT secret with `repo` scope named `HUB_DISPATCH_TOKEN`):
+Add this step to a child repository's GitHub Actions workflow (with a `repo`-scoped PAT stored as `HUB_DISPATCH_TOKEN`) so Vanhna Hub updates immediately on push:
 
 ```yaml
-- name: Notify Vanhna Hub to sync immediately
+- name: Notify Vanhna Hub to sync
   run: |
     curl -X POST \
       -H "Accept: application/vnd.github+json" \
@@ -123,14 +151,14 @@ To update Vanhna Hub the exact moment you push to CleanBox or VANHMICO, add this
 
 ## Install Everywhere
 
-| Platform | Recommended Method |
+| Platform | Recommended Option |
 | :--- | :--- |
-| **Web (All Browsers)** | Open the [Live Web App](https://vietanhnguyenkhac29-tech.github.io/Vanhna-Hub/) and install as a PWA for full offline support. |
-| **Android & ChromeOS** | Download **`VanhnaHub-v1.0.1.apk`** from [Releases](https://github.com/vietanhnguyenkhac29-tech/Vanhna-Hub/releases/tag/v1.0.1), or install via Chrome / Samsung Internet PWA. |
-| **iPhone / iPad (iOS / iPadOS)** | Open in **Safari** → **Share** → **Add to Home Screen** (100% offline PWA with safe-area support). |
-| **Windows 10 / 11** | Install via Edge/Chrome PWA, or build the **Electron** `.exe` (`npm run electron:build:win`). |
-| **macOS & Linux** | Use PWA (*Add to Dock* on Safari / Chrome), or trigger `.github/workflows/build-desktop.yml` for `.dmg` / `.AppImage` / `.deb`. |
-| **HarmonyOS** | Add to home screen from browser, or install the `.apk` on Android-compatible versions. |
+| **Web (All Browsers)** | Open the [Live Web App](https://vietanhnguyenkhac29-tech.github.io/Vanhna-Hub/) and install as an offline PWA. |
+| **Android & ChromeOS** | Download **`VanhnaHub-v1.0.1.apk`** from [Releases](https://github.com/vietanhnguyenkhac29-tech/Vanhna-Hub/releases/tag/v1.0.1), or install via Chrome / Samsung Internet. |
+| **iPhone / iPad (iOS / iPadOS)** | Open in **Safari** → **Share** → **Add to Home Screen** (full safe-area offline PWA). |
+| **Windows 10 / 11** | Install via Edge/Chrome PWA, or run the **Electron** build (`npm run electron:build:win`). |
+| **macOS & Linux** | Use PWA (*Add to Dock* on Safari / Chrome), or grab Electron artifacts (`.dmg`, `.AppImage`, `.deb`) from CI. |
+| **HarmonyOS** | Add to Home Screen from browser, or install the `.apk` on Android-compatible versions. |
 
 ---
 
@@ -138,69 +166,34 @@ To update Vanhna Hub the exact moment you push to CleanBox or VANHMICO, add this
 
 | Shortcut | Action |
 | :--- | :--- |
-| `Ctrl + K` / `Cmd + K` | Open global search across apps & 27 tools |
-| `Alt + 0` | Go to Home |
-| `Alt + 1` | Open VANHMICO |
-| `Alt + 2` | Open CleanBox |
+| `Ctrl + K` / `Cmd + K` | Open global search across all apps & shortcuts |
+| `Alt + 0` | Return to Home |
+| `Alt + 1` / `Alt + 2` | Jump directly to app #1 / #2 |
 | `Alt + S` | Toggle side-by-side Split View |
 | `Alt + L` | Enable Companion Lock |
-| `Esc` | Close active dialog or drawer |
+| `Esc` | Close active dialog or mobile drawer |
 
 ---
 
 ## Development
 
 ```bash
-# Install dependencies
-npm install
-
-# Sync pinned versions of VANHMICO & CleanBox
-npm run sync-apps
-
-# Update bundled apps to the latest upstream commits
-node scripts/sync-apps.mjs --latest
-
-# Start dev server
-npm run dev
-
-# Run strict typecheck, unit tests, production build & offline audit
-npm run verify
-
-# Desktop (Electron)
-npm run electron:dev
-npm run electron:build:win
-```
-
-### Project Structure
-
-```text
-├── apps-lock.json              # Pinned commit SHAs for VANHMICO & CleanBox
-├── public/
-│   ├── apps/                   # Clean same-origin bundles + vanhnahub-meta.json
-│   ├── icons/                  # SVG + PNG icons (96, 180, 192, 512)
-│   ├── manifest.webmanifest    # PWA manifest
-│   └── sw.js                   # Offline-first Service Worker
-├── src/
-│   ├── config/apps.registry.ts # Extensible app registry & search index
-│   ├── services/               # Storage, Backup, Bridge, Updates, Lock, Platform
-│   ├── components/             # Shell, Home, Split View, Command Palette, Settings
-│   ├── hooks/                  # Hash Router, Hotkeys, PWA Install
-│   └── styles/                 # Warm Linen, Sepia, and Soft Dusk design tokens
-├── desktop/                    # Electron main, preload & electron-builder.yml
-├── mobile/                     # Capacitor Android/iOS config
-├── scripts/                    # sync-apps.mjs, verify-build.mjs, electron-dev.mjs
-├── tests/core.test.ts          # Vitest unit tests
-└── .github/workflows/          # CI, Pages, Auto-Sync, Desktop, Mobile APK
+npm install                        # Install dependencies
+npm run sync-apps                  # Sync pinned upstream apps
+node scripts/sync-apps.mjs --latest # Pull latest commits from upstream
+npm run dev                        # Start local dev server
+npm run verify                     # Typecheck + Vitest + Build + Offline audit
+npm run electron:dev               # Run inside Electron desktop shell
+npm run electron:build:win         # Build Windows Electron executable
 ```
 
 ---
 
 ## Security, Privacy & License
 
-- Read our [Security Policy](./SECURITY.md) and [Contributing Guide](./CONTRIBUTING.md).
-- Released under the [MIT License](./LICENSE).
-- Feedback & bug reports: [GitHub Issues](https://github.com/vietanhnguyenkhac29-tech/Vanhna-Hub/issues) · **vietanhnguyenkhac29@gmail.com**
+- [Security Policy](./SECURITY.md) · [Contributing Guide](./CONTRIBUTING.md) · [MIT License](./LICENSE)
+- Issues & feedback: [GitHub Issues](https://github.com/vietanhnguyenkhac29-tech/Vanhna-Hub/issues) · **vietanhnguyenkhac29@gmail.com**
 
 <div align="center">
-  <sub>Built with calm simplicity for the Vanhna ecosystem.</sub>
+  <sub>A calm, modular hub designed to grow with your entire software ecosystem.</sub>
 </div>

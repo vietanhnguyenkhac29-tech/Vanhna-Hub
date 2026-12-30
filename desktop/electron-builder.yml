@@ -41,6 +41,8 @@ mac:
 linux:
   icon: public/icons/icon-512.png
   category: Utility
+  maintainer: "Nguyen Khac Viet Anh <vietanhnguyenkhac29@gmail.com>"
+  syncDesktopName: true
   target:
     - AppImage
     - deb

@@ -106,8 +106,8 @@ export function WorkspaceHost({
                     >
                       <AppAvatar src={app.avatarUrl} alt="" fallbackIcon={app.icon} size={20} iconSize={14} />
                     </span>
-                    <span>{app.name}</span>
-                    <span className="muted" style={{ fontWeight: 400 }}>
+                    <span className="pane-bar-name">{app.name}</span>
+                    <span className="muted pane-bar-version" style={{ fontWeight: 400 }}>
                       {app.version}
                     </span>
                   </div>
@@ -168,6 +168,24 @@ export function WorkspaceHost({
                 className="pane-iframe"
                 allow={app.allowPermissions}
                 referrerPolicy="no-referrer"
+                onLoad={(e) => {
+                  // Tinh chỉnh gọn không xâm lấn khi app con chạy nhúng trong Hub:
+                  // ẩn thanh bottom-nav trùng của CleanBox (cả Mobile lẫn Split View)
+                  if (app.id !== 'cleanbox') return;
+                  try {
+                    const doc = e.currentTarget.contentDocument;
+                    if (!doc || doc.getElementById('vanhnahub-embed-style')) return;
+                    const style = doc.createElement('style');
+                    style.id = 'vanhnahub-embed-style';
+                    style.textContent = [
+                      '.mobile-bottom-nav { display: none !important; }',
+                      '.main-area { padding-bottom: 24px !important; }'
+                    ].join('\n');
+                    doc.head.appendChild(style);
+                  } catch {
+                    // Bỏ qua an toàn nếu trình duyệt hạn chế truy cập frame
+                  }
+                }}
                 style={{ pointerEvents: dragging ? 'none' : 'auto' }}
               />
             </section>
