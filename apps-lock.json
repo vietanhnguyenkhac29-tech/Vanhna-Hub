@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30T08:45:00+07:00",
+  "updatedAt": "2026-12-30T03:02:59.155Z",
   "apps": {
     "vanhmico": {
       "repo": "vietanhnguyenkhac29-tech/Vanhmico",
@@ -23,7 +23,7 @@
     "cleanbox": {
       "repo": "vietanhnguyenkhac29-tech/CleanBox",
       "branch": "main",
-      "commit": "6c7aadc624b6ca7bd20f87d74653c6a2156cd2e0",
+      "commit": "26d4e95c4265e9329a76d68ec116afaebffd38c1",
       "version": "3.2.0",
       "targetDir": "public/apps/cleanbox",
       "excludePaths": [

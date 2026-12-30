@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { buildAppUrl, INSTALLED_APPS } from '../config/apps.registry';
+import { isUsingLiveApp } from '../services/updates';
 import { AppAvatar, Icon } from './Icons';
 
 interface WorkspaceHostProps {
@@ -65,8 +66,8 @@ export function WorkspaceHost({
         if (!isMounted) return null;
 
         const isPaneVisible = shouldShowPane(app.id);
-        const src = buildAppUrl(app, appPaths[app.id]);
         const token = reloadTokens[app.id] || 0;
+        const src = buildAppUrl(app, appPaths[app.id], isUsingLiveApp(app.id));
         const paneStyle: React.CSSProperties = splitMode
           ? { flex: `0 0 ${index === 0 ? `${splitRatio}%` : `calc(${100 - splitRatio}% - 8px)`}` }
           : { flex: '1 1 100%' };

@@ -309,6 +309,10 @@ export function App() {
                 setRecentActivity([]);
                 addToast('Đã xóa lịch sử mở gần đây.', 'ok');
               }}
+              onAppUpdated={(appId, appName) => {
+                handleReloadApp(appId);
+                addToast(`Đã cập nhật ${appName} lên bản mới nhất.`, 'ok');
+              }}
             />
           )}
 

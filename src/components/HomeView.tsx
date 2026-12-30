@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { getAllSearchableEntries, INSTALLED_APPS } from '../config/apps.registry';
 import { ActivityEntry, formatBytes, HubSettings, StorageBreakdown } from '../services/storage';
-import { AppUpdateInfo, checkAllAppUpdates } from '../services/updates';
+import { AppUpdateInfo, applyAppUpdate, checkAllAppUpdates } from '../services/updates';
 import { AppAvatar, Icon } from './Icons';
 import { StorageRing } from './StorageRing';
 
@@ -16,6 +16,7 @@ interface HomeViewProps {
   onOpenSearch: () => void;
   onToggleSplit: () => void;
   onClearActivity: () => void;
+  onAppUpdated: (appId: string, appName: string) => void;
 }
 
 function getGreetingByHour(): string {
@@ -46,11 +47,13 @@ export function HomeView({
   onOpenStorage,
   onOpenSearch,
   onToggleSplit,
-  onClearActivity
+  onClearActivity,
+  onAppUpdated
 }: HomeViewProps) {
   const [editingName, setEditingName] = useState(false);
   const [draftName, setDraftName] = useState(settings.displayName);
   const [checkingUpdates, setCheckingUpdates] = useState(false);
+  const [updatingAppId, setUpdatingAppId] = useState<string | null>(null);
   const [updateMap, setUpdateMap] = useState<Record<string, AppUpdateInfo>>({});
 
   const handleCheckUpdates = async () => {
@@ -60,6 +63,27 @@ export function HomeView({
       setUpdateMap(results);
     } finally {
       setCheckingUpdates(false);
+    }
+  };
+
+  const handleApplyUpdate = async (appId: string) => {
+    const app = INSTALLED_APPS.find((a) => a.id === appId);
+    const info = updateMap[appId];
+    if (!app || !info?.remoteCommit) return;
+
+    setUpdatingAppId(appId);
+    try {
+      await applyAppUpdate(app, info.remoteCommit);
+      setUpdateMap((prev) => ({
+        ...prev,
+        [appId]: {
+          ...prev[appId],
+          status: 'up-to-date'
+        }
+      }));
+      onAppUpdated(app.id, app.name);
+    } finally {
+      setUpdatingAppId(null);
     }
   };
 
@@ -277,9 +301,7 @@ export function HomeView({
                       </span>
                       <div style={{ minWidth: 0 }}>
                         <h3 className="app-card-name">{app.name}</h3>
-                        <p className="app-card-meta">
-                          {app.version} · Ghim {app.pinnedCommit?.slice(0, 7) || 'ổn định'}
-                        </p>
+                        <p className="app-card-meta">{app.version}</p>
                       </div>
                     </div>
                     {info?.status === 'update-available' ? (
@@ -294,32 +316,28 @@ export function HomeView({
                   {info?.status === 'update-available' && (
                     <div
                       style={{
-                        padding: '10px 13px',
+                        padding: '10px 14px',
                         borderRadius: 'var(--radius-sm)',
                         background: 'var(--status-warn-soft)',
                         color: 'var(--status-warn)',
-                        fontSize: 'var(--text-xs)',
+                        fontSize: 'var(--text-sm)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        gap: 10,
+                        gap: 12,
                         flexWrap: 'wrap'
                       }}
                     >
-                      <span>
-                        Bản mới <strong>{info.remoteCommit?.slice(0, 7)}</strong>
-                        {info.remoteMessage ? `: ${info.remoteMessage}` : ''}
-                      </span>
-                      {info.remoteUrl && (
-                        <a
-                          href={info.remoteUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          style={{ color: 'inherit', fontWeight: 700, textDecoration: 'underline' }}
-                        >
-                          Xem thay đổi
-                        </a>
-                      )}
+                      <span style={{ fontWeight: 600 }}>Có bản cập nhật mới</span>
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        disabled={updatingAppId === app.id}
+                        onClick={() => void handleApplyUpdate(app.id)}
+                      >
+                        <Icon name="refresh" size={14} />
+                        <span>{updatingAppId === app.id ? 'Đang cập nhật...' : 'Cập nhật ngay'}</span>
+                      </button>
                     </div>
                   )}
 

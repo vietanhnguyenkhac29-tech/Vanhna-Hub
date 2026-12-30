@@ -91,7 +91,7 @@ export const INSTALLED_APPS: EcosystemApp[] = [
     tagline: 'Luyện phát âm, ký hiệu tay & bảng giao tiếp AAC',
     description:
       'Không gian luyện nói dịu nhẹ, theo dõi khẩu hình & bàn tay trực tiếp trên thiết bị và bảng thẻ AAC ghép câu — 180 mục hướng dẫn, hỗ trợ VI / EN / JA.',
-    version: 'v1.0.9 · SW 1.10.1',
+    version: 'v1.0.9',
     status: 'installed',
     accentVar: 'var(--app-vanhmico)',
     softBgVar: 'var(--app-vanhmico-soft)',
@@ -158,7 +158,7 @@ export const INSTALLED_APPS: EcosystemApp[] = [
     avatarUrl: './apps/cleanbox/assets/icon-192.png',
     repoUrl: 'https://github.com/vietanhnguyenkhac29-tech/CleanBox',
     repoSlug: 'vietanhnguyenkhac29-tech/CleanBox',
-    pinnedCommit: '6c7aadc624b6ca7bd20f87d74653c6a2156cd2e0',
+    pinnedCommit: '26d4e95c4265e9329a76d68ec116afaebffd38c1',
     entryUrl: './apps/cleanbox/index.html',
     fallbackUrl: 'https://vietanhnguyenkhac29-tech.github.io/CleanBox/',
     allowPermissions: 'clipboard-read; clipboard-write; fullscreen',
@@ -423,13 +423,14 @@ export function getAppById(id: string): EcosystemApp | undefined {
   return INSTALLED_APPS.find((app) => app.id === id);
 }
 
-export function buildAppUrl(app: EcosystemApp, subPath?: string): string {
-  if (!subPath) return app.entryUrl;
-  const baseDir = app.entryUrl.replace(/[^/]+$/, '');
+export function buildAppUrl(app: EcosystemApp, subPath?: string, useLiveFallback = false): string {
+  const entry = useLiveFallback && app.fallbackUrl ? app.fallbackUrl : app.entryUrl;
+  if (!subPath) return entry;
+  const baseDir = entry.endsWith('/') ? entry : entry.replace(/[^/]+$/, '');
   // Chặn path traversal hoặc giao thức ngoài
   const cleaned = subPath.replace(/^\/+/, '');
   if (/^[a-z]+:/i.test(cleaned) || cleaned.includes('..')) {
-    return app.entryUrl;
+    return entry;
   }
   return `${baseDir}${cleaned}`;
 }
