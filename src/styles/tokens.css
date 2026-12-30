@@ -97,10 +97,10 @@
   --shadow-float: 0 14px 36px rgba(35, 43, 40, 0.11);
   --focus-ring: 0 0 0 3px rgba(47, 111, 98, 0.28);
 
-  /* Layout dimensions */
-  --topbar-h: 64px;
-  --sidebar-w: 256px;
-  --sidebar-w-collapsed: 76px;
+  /* Layout dimensions (gọn gàng, ưu tiên không gian nội dung) */
+  --topbar-h: 60px;
+  --sidebar-w: 224px;
+  --sidebar-w-collapsed: 64px;
   --bottom-nav-h: 70px;
   --container-max: 1180px;
 

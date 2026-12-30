@@ -116,8 +116,8 @@ export function Topbar({
           type="button"
           className="icon-btn hide-xs"
           onClick={onToggleLock}
-          aria-label="Khóa đồng hành chống bấm nhầm"
-          title="Khóa đồng hành (Alt+L)"
+          aria-label="Khóa màn hình hiện tại"
+          title="Khóa màn hình hiện tại (Alt+L)"
         >
           <Icon name="lock" size={19} />
         </button>

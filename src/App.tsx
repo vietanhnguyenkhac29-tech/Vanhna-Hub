@@ -54,7 +54,15 @@ export function App() {
   const [storage, setStorage] = useState<StorageBreakdown>(EMPTY_STORAGE);
   const [recentActivity, setRecentActivity] = useState<ActivityEntry[]>(() => loadRecentActivity());
 
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      const saved = window.localStorage.getItem('vanhnahub.sidebar-collapsed.v1');
+      if (saved === '0') return false;
+      return true; // Mặc định gọn gàng (compact rail)
+    } catch {
+      return true;
+    }
+  });
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [splitMode, setSplitMode] = useState(false);
@@ -230,15 +238,13 @@ export function App() {
     if (locked) return;
     setDrawerOpen(false);
     setSearchOpen(false);
-    if (!splitMode && route.view !== 'app') {
-      handleOpenApp('vanhmico');
-    }
+    // Giữ nguyên màn hình / ứng dụng hiện tại, tuyệt đối không tự nhảy sang app khác
     setLocked(true);
     addToast(
-      settings.lockPinHash ? 'Đã khóa đồng hành (nhập PIN để mở).' : 'Đã khóa đồng hành (giữ nút 3 giây để mở).',
+      settings.lockPinHash ? 'Đã khóa màn hình (nhập PIN để mở).' : 'Đã khóa màn hình (giữ nút 3 giây để mở).',
       'info'
     );
-  }, [locked, splitMode, route.view, handleOpenApp, settings.lockPinHash, addToast]);
+  }, [locked, settings.lockPinHash, addToast]);
 
   const handleReloadApp = useCallback((appId: string) => {
     setReloadTokens((prev) => ({ ...prev, [appId]: (prev[appId] || 0) + 1 }));
@@ -271,6 +277,19 @@ export function App() {
   useHotkeys(hotkeys);
 
   const showWorkspace = splitMode || route.view === 'app';
+  const showDesktopSidebar = !locked && !showWorkspace;
+
+  const handleToggleSidebar = useCallback(() => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('vanhnahub.sidebar-collapsed.v1', next ? '1' : '0');
+      } catch {
+        // Bỏ qua nhẹ nhàng nếu trình duyệt hạn chế storage
+      }
+      return next;
+    });
+  }, []);
 
   return (
     <div className="app-shell">
@@ -291,13 +310,13 @@ export function App() {
       )}
 
       <div className="shell-body">
-        {!locked && (
+        {showDesktopSidebar && (
           <Sidebar
             route={route}
             splitMode={splitMode}
             collapsed={sidebarCollapsed}
             online={pwa.online}
-            onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+            onToggleCollapse={handleToggleSidebar}
             onNavigateHome={handleNavigateHome}
             onOpenApp={handleOpenApp}
             onOpenView={handleOpenView}
@@ -428,12 +447,13 @@ export function App() {
 
       <LockOverlay
         locked={locked}
+        coverScreen={!showWorkspace}
         hasPin={Boolean(settings.lockPinHash && settings.lockPinSalt)}
         pinHash={settings.lockPinHash}
         pinSalt={settings.lockPinSalt}
         onUnlock={() => {
           setLocked(false);
-          addToast('Đã mở khóa đồng hành.', 'ok');
+          addToast('Đã mở khóa màn hình.', 'ok');
         }}
       />
 
