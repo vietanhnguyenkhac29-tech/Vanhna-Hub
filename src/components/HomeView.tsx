@@ -1,7 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { getAllSearchableEntries, INSTALLED_APPS } from '../config/apps.registry';
 import { ActivityEntry, formatBytes, HubSettings, StorageBreakdown } from '../services/storage';
-import { AppUpdateInfo, applyAppUpdate, checkAllAppUpdates } from '../services/updates';
+import {
+  AppUpdateInfo,
+  applyAppUpdate,
+  checkAllAppUpdates,
+  getLiveOverride,
+  readLocalAppMeta
+} from '../services/updates';
 import { AppAvatar, Icon } from './Icons';
 import { StorageRing } from './StorageRing';
 
@@ -55,6 +61,25 @@ export function HomeView({
   const [checkingUpdates, setCheckingUpdates] = useState(false);
   const [updatingAppId, setUpdatingAppId] = useState<string | null>(null);
   const [updateMap, setUpdateMap] = useState<Record<string, AppUpdateInfo>>({});
+  const [localVersions, setLocalVersions] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    let active = true;
+    void Promise.all(
+      INSTALLED_APPS.map(async (app) => {
+        const meta = await readLocalAppMeta(app);
+        return [app.id, meta?.version || app.version] as const;
+      })
+    ).then((pairs) => {
+      if (!active) return;
+      const map: Record<string, string> = {};
+      for (const [id, ver] of pairs) map[id] = ver;
+      setLocalVersions(map);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleCheckUpdates = async () => {
     setCheckingUpdates(true);
@@ -73,12 +98,19 @@ export function HomeView({
 
     setUpdatingAppId(appId);
     try {
-      await applyAppUpdate(app, info.remoteCommit);
+      const mode = await applyAppUpdate(app, info.remoteCommit, info.remoteVersion);
+      if (mode === 'offline-updated') {
+        const freshMeta = await readLocalAppMeta(app, true);
+        if (freshMeta?.version) {
+          setLocalVersions((prev) => ({ ...prev, [appId]: freshMeta.version }));
+        }
+      }
       setUpdateMap((prev) => ({
         ...prev,
         [appId]: {
           ...prev[appId],
-          status: 'up-to-date'
+          status: 'up-to-date',
+          usingLive: mode === 'live-updated'
         }
       }));
       onAppUpdated(app.id, app.name);
@@ -256,7 +288,7 @@ export function HomeView({
           </div>
         </section>
 
-        {/* Installed Apps — Strictly VANHMICO & CleanBox */}
+        {/* Installed Ecosystem Apps */}
         <section aria-label="Ứng dụng của bạn">
           <div className="section-header" style={{ flexWrap: 'wrap' }}>
             <div>
@@ -277,6 +309,16 @@ export function HomeView({
           <div className="bento-apps">
             {INSTALLED_APPS.map((app) => {
               const info = updateMap[app.id];
+              const liveOverride = getLiveOverride(app.id);
+              const baseVersion = localVersions[app.id] || app.version;
+              const displayedVersion =
+                liveOverride?.version && info?.usingLive !== false
+                  ? liveOverride.version
+                  : baseVersion;
+              const showRemoteVer =
+                info?.status === 'update-available' &&
+                info.remoteVersion &&
+                info.remoteVersion !== displayedVersion;
               return (
                 <article key={app.id} className="card card-interactive app-card">
                   <div className="app-card-top">
@@ -301,13 +343,18 @@ export function HomeView({
                       </span>
                       <div style={{ minWidth: 0 }}>
                         <h3 className="app-card-name">{app.name}</h3>
-                        <p className="app-card-meta">{app.version}</p>
+                        <p className="app-card-meta">
+                          {displayedVersion}
+                          {liveOverride ? ' · Trực tuyến' : ''}
+                        </p>
                       </div>
                     </div>
                     {info?.status === 'update-available' ? (
                       <span className="badge badge-warn">Có bản mới</span>
                     ) : info?.status === 'up-to-date' ? (
                       <span className="badge badge-ok">Mới nhất</span>
+                    ) : liveOverride ? (
+                      <span className="badge badge-ok">Trực tuyến</span>
                     ) : (
                       <span className="badge badge-ok">Offline</span>
                     )}
@@ -328,7 +375,9 @@ export function HomeView({
                         flexWrap: 'wrap'
                       }}
                     >
-                      <span style={{ fontWeight: 600 }}>Có bản cập nhật mới</span>
+                      <span style={{ fontWeight: 600 }}>
+                        {showRemoteVer ? `Có bản cập nhật mới (${info.remoteVersion})` : 'Có bản cập nhật mới'}
+                      </span>
                       <button
                         type="button"
                         className="btn btn-primary btn-sm"

@@ -435,10 +435,10 @@ export const INSTALLED_APPS: EcosystemApp[] = [
     id: 'yibohuy',
     name: 'YIBOHUY',
     shortName: 'YIBOHUY',
-    tagline: 'Khám phá thời tiết vui nhộn dành cho trẻ em',
+    tagline: 'Thời tiết 34 tỉnh thành VN & 18 thành phố thế giới cho trẻ em',
     description:
-      'Ứng dụng thời tiết trực quan giúp các bạn nhỏ tìm hiểu nắng, mưa, gió, nhiệt độ và gợi ý trang phục phù hợp theo từng thành phố.',
-    version: 'v1.0.1',
+      'Ứng dụng thời tiết trực quan phong cách pastel: đầy đủ 34 tỉnh thành Việt Nam (2025), 18 thành phố quốc tế theo đúng múi giờ địa phương, kèm 16 bài học khí tượng và đố vui.',
+    version: 'v1.0.2',
     status: 'installed',
     accentVar: 'var(--app-yibohuy)',
     softBgVar: 'var(--app-yibohuy-soft)',
@@ -447,7 +447,7 @@ export const INSTALLED_APPS: EcosystemApp[] = [
     avatarUrl: './apps/yibohuy/icon-192.png',
     repoUrl: 'https://github.com/vietanhnguyenkhac29-tech/YIBOHUY-the-weather-app-for-children',
     repoSlug: 'vietanhnguyenkhac29-tech/YIBOHUY-the-weather-app-for-children',
-    pinnedCommit: '79f086c3391297d439404b6b82128b1fac6f7f19',
+    pinnedCommit: '6db82e001e5f22b5721177ee59a57514067c7d37',
     entryUrl: './apps/yibohuy/index.html',
     fallbackUrl: 'https://vietanhnguyenkhac29-tech.github.io/YIBOHUY-the-weather-app-for-children/',
     allowPermissions: 'geolocation; fullscreen',
@@ -472,10 +472,10 @@ export const INSTALLED_APPS: EcosystemApp[] = [
     id: 'hosheno',
     name: 'Hosheno',
     shortName: 'Hosheno',
-    tagline: 'Từ điển & cuốn sách web nhập môn lập trình',
+    tagline: 'Cẩm nang & cuốn sách web 3D nhập môn lập trình',
     description:
-      'Cẩm nang lập trình mở dạng sách kỹ thuật số: 63 tài nguyên chọn lọc theo 10 danh mục cốt lõi, dẫn thẳng tới tài liệu chính thống và lưu trang yêu thích cục bộ.',
-    version: 'v1.0.0',
+      'Cẩm nang lập trình mở dạng sách lật trang toàn màn hình với 8 chủ đề đọc dịu mắt, tổng hợp 63 công nghệ thuộc 10 danh mục cốt lõi và lưu trang yêu thích cục bộ.',
+    version: 'v1.0.2',
     status: 'installed',
     accentVar: 'var(--app-hosheno)',
     softBgVar: 'var(--app-hosheno-soft)',
@@ -484,7 +484,7 @@ export const INSTALLED_APPS: EcosystemApp[] = [
     avatarUrl: './apps/hosheno/assets/icon-192.png',
     repoUrl: 'https://github.com/vietanhnguyenkhac29-tech/Hosheno-a-book-programmers',
     repoSlug: 'vietanhnguyenkhac29-tech/Hosheno-a-book-programmers',
-    pinnedCommit: 'cf037e8a3091bfec7a2e2c310f5ec0102f504323',
+    pinnedCommit: '13257958361215f33befc17c99b6d6a13ccfd086',
     entryUrl: './apps/hosheno/index.html',
     fallbackUrl: 'https://vietanhnguyenkhac29-tech.github.io/Hosheno-a-book-programmers/',
     allowPermissions: 'clipboard-read; clipboard-write; fullscreen',
@@ -536,16 +536,30 @@ export function getAppById(id: string): EcosystemApp | undefined {
   return INSTALLED_APPS.find((app) => app.id === id);
 }
 
-export function buildAppUrl(app: EcosystemApp, subPath?: string, useLiveFallback = false): string {
+function appendQueryParam(url: string, key: string, value?: string): string {
+  if (!value) return url;
+  const hashIdx = url.indexOf('#');
+  const beforeHash = hashIdx === -1 ? url : url.slice(0, hashIdx);
+  const hashPart = hashIdx === -1 ? '' : url.slice(hashIdx);
+  const sep = beforeHash.includes('?') ? '&' : '?';
+  return `${beforeHash}${sep}${encodeURIComponent(key)}=${encodeURIComponent(value)}${hashPart}`;
+}
+
+export function buildAppUrl(
+  app: EcosystemApp,
+  subPath?: string,
+  useLiveFallback = false,
+  cacheBuster?: string
+): string {
   const entry = useLiveFallback && app.fallbackUrl ? app.fallbackUrl : app.entryUrl;
-  if (!subPath) return entry;
+  if (!subPath) return appendQueryParam(entry, 'v', cacheBuster);
   const baseDir = entry.endsWith('/') ? entry : entry.replace(/[^/]+$/, '');
   // Chặn path traversal hoặc giao thức ngoài
   const cleaned = subPath.replace(/^\/+/, '');
   if (/^[a-z]+:/i.test(cleaned) || cleaned.includes('..')) {
-    return entry;
+    return appendQueryParam(entry, 'v', cacheBuster);
   }
-  return `${baseDir}${cleaned}`;
+  return appendQueryParam(`${baseDir}${cleaned}`, 'v', cacheBuster);
 }
 
 export function getAllSearchableEntries(): SearchableEntry[] {

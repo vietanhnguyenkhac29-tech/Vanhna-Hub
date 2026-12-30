@@ -1,12 +1,20 @@
 /**
  * Vanhna Hub — Service Worker hợp nhất (Offline-First)
  * - Pre-cache App Shell của Vanhna Hub ngay khi cài đặt.
- * - Runtime cache (stale-while-revalidate) cho mọi asset thuộc /apps/vanhmico/ và /apps/cleanbox/
- *   cùng file JS/CSS/font build bởi Vite.
+ * - Network-first cho HTML/JS/CSS/JSON/iframe/meta để luôn nhận trọn bộ bản cập nhật mới nhất
+ *   (tránh lỗi cập nhật nửa vời do lệch cache giữa HTML mới và JS/CSS cũ) và tự dùng cache khi mất mạng.
+ * - Stale-while-revalidate cho tài nguyên tĩnh (ảnh, icon, font, audio, wasm).
  * - Hỗ trợ lệnh từ UI: SKIP_WAITING, PRECACHE_URLS.
  */
 
-const CACHE_NAME = 'vanhnahub-shell-v1.1.3';
+const CACHE_NAME = 'vanhnahub-shell-v1.2.0';
+const LEGACY_CHILD_CACHE_PREFIXES = [
+  'vanhmico-cache-',
+  'cleanbox-cache-',
+  'shenhe-translate-',
+  'yibohuy-',
+  'hosheno-'
+];
 
 const CORE_SHELL = [
   './',
@@ -32,7 +40,11 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key.startsWith('vanhnahub-shell-') && key !== CACHE_NAME)
+          .filter(
+            (key) =>
+              (key.startsWith('vanhnahub-shell-') && key !== CACHE_NAME) ||
+              LEGACY_CHILD_CACHE_PREFIXES.some((prefix) => key.startsWith(prefix))
+          )
           .map((oldKey) => caches.delete(oldKey))
       )
     )
@@ -74,6 +86,19 @@ self.addEventListener('message', (event) => {
   }
 });
 
+function isCodeOrMetaRequest(request, url) {
+  if (
+    request.mode === 'navigate' ||
+    request.destination === 'document' ||
+    request.destination === 'iframe' ||
+    request.destination === 'script' ||
+    request.destination === 'style'
+  ) {
+    return true;
+  }
+  return /\.(html|js|mjs|css|json|webmanifest)$/i.test(url.pathname);
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
@@ -81,30 +106,35 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Điều hướng HTML (kể cả iframe ứng dụng con & metadata phiên bản): ưu tiên mạng để luôn nhận bản mới
-  if (
-    request.mode === 'navigate' ||
-    request.destination === 'document' ||
-    request.destination === 'iframe' ||
-    url.pathname.endsWith('/vanhnahub-meta.json')
-  ) {
+  // HTML, JS, CSS, JSON & iframe ứng dụng con: network-first để luôn đồng bộ bản mới trọn vẹn
+  if (isCodeOrMetaRequest(request, url)) {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-cache' })
         .then((res) => {
-          if (res && res.ok) {
+          if (res && res.ok && res.type === 'basic') {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           }
           return res;
         })
         .catch(() =>
-          caches.match(request).then((cached) => cached || caches.match('./index.html'))
+          caches.match(request, { ignoreSearch: true }).then((cached) => {
+            if (cached) return cached;
+            if (request.mode === 'navigate' || request.destination === 'document') {
+              return caches.match('./index.html');
+            }
+            return new Response('Offline', {
+              status: 503,
+              statusText: 'Service Unavailable',
+              headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+            });
+          })
         )
     );
     return;
   }
 
-  // Tài nguyên tĩnh & ứng dụng con: cache-first + làm mới ngầm
+  // Tài nguyên media tĩnh (ảnh, icon, font, audio, wasm): cache-first + làm mới ngầm
   event.respondWith(
     caches.match(request).then((cached) => {
       const fetchPromise = fetch(request)

@@ -1,4 +1,7 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import appsLock from '../apps-lock.json';
 import {
   buildAppUrl,
   getAllSearchableEntries,
@@ -14,7 +17,7 @@ import { detectOs } from '../src/services/platform';
 import { formatBytes, sanitizeHubSettings } from '../src/services/storage';
 
 describe('Vanhna Hub — Registry & Search', () => {
-  it('hiển thị đúng 5 ứng dụng đã tích hợp kèm avatar PNG thật & commit SHA', () => {
+  it('hiển thị đúng 5 ứng dụng đã tích hợp kèm avatar PNG thật & đồng bộ apps-lock.json', () => {
     expect(INSTALLED_APPS.map((a) => a.id)).toEqual([
       'vanhmico',
       'cleanbox',
@@ -27,9 +30,27 @@ describe('Vanhna Hub — Registry & Search', () => {
     expect(getAppById('shenhe-translate')?.avatarUrl).toBe('./apps/shenhe-translate/assets/icon-192.png');
     expect(getAppById('yibohuy')?.avatarUrl).toBe('./apps/yibohuy/icon-192.png');
     expect(getAppById('hosheno')?.avatarUrl).toBe('./apps/hosheno/assets/icon-192.png');
+
+    const lockApps = appsLock.apps as Record<string, { commit: string; version: string; targetDir: string }>;
     for (const app of INSTALLED_APPS) {
       expect(app.pinnedCommit).toMatch(/^[0-9a-f]{40}$/);
       expect(app.avatarUrl).toBeTruthy();
+
+      const locked = lockApps[app.id];
+      expect(locked).toBeDefined();
+
+      const metaPath = path.resolve(process.cwd(), locked.targetDir, 'vanhnahub-meta.json');
+      expect(fs.existsSync(metaPath)).toBe(true);
+      const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8')) as { commit: string; version: string };
+      expect(meta.commit).toBe(locked.commit);
+      expect(meta.version).toBe(locked.version);
+
+      const swPath = path.resolve(process.cwd(), locked.targetDir, 'sw.js');
+      if (fs.existsSync(swPath)) {
+        const swContent = fs.readFileSync(swPath, 'utf8');
+        expect(swContent).not.toContain("addEventListener('fetch'");
+        expect(swContent).toContain('unregister()');
+      }
     }
   });
 
@@ -56,9 +77,16 @@ describe('Vanhna Hub — Registry & Search', () => {
     expect(book.some((e) => e.key === 'hosheno:book-home')).toBe(true);
   });
 
-  it('ngăn chặn path traversal khi ghép URL ứng dụng con', () => {
+  it('ngăn chặn path traversal và gắn cache-buster trước #hash khi ghép URL ứng dụng con', () => {
     const cb = getAppById('cleanbox')!;
+    const hosheno = getAppById('hosheno')!;
     expect(buildAppUrl(cb, 'index.html#vietqr-generator')).toBe('./apps/cleanbox/index.html#vietqr-generator');
+    expect(buildAppUrl(cb, 'index.html#vietqr-generator', false, 'r2')).toBe(
+      './apps/cleanbox/index.html?v=r2#vietqr-generator'
+    );
+    expect(buildAppUrl(hosheno, undefined, true, '1325795')).toBe(
+      'https://vietanhnguyenkhac29-tech.github.io/Hosheno-a-book-programmers/?v=1325795'
+    );
     expect(buildAppUrl(cb, '../../etc/passwd')).toBe(cb.entryUrl);
     expect(buildAppUrl(cb, 'javascript:alert(1)')).toBe(cb.entryUrl);
   });

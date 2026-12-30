@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30T15:21:00+07:00",
+  "updatedAt": "2026-12-30T11:09:49.746Z",
   "apps": {
     "vanhmico": {
       "repo": "vietanhnguyenkhac29-tech/Vanhmico",
@@ -52,8 +52,8 @@
     "yibohuy": {
       "repo": "vietanhnguyenkhac29-tech/YIBOHUY-the-weather-app-for-children",
       "branch": "main",
-      "commit": "79f086c3391297d439404b6b82128b1fac6f7f19",
-      "version": "1.0.1",
+      "commit": "6db82e001e5f22b5721177ee59a57514067c7d37",
+      "version": "1.0.2",
       "targetDir": "public/apps/yibohuy",
       "excludePaths": [
         ".git",
@@ -65,8 +65,8 @@
     "hosheno": {
       "repo": "vietanhnguyenkhac29-tech/Hosheno-a-book-programmers",
       "branch": "main",
-      "commit": "cf037e8a3091bfec7a2e2c310f5ec0102f504323",
-      "version": "1.0.0",
+      "commit": "13257958361215f33befc17c99b6d6a13ccfd086",
+      "version": "1.0.2",
       "targetDir": "public/apps/hosheno",
       "excludePaths": [
         ".git",

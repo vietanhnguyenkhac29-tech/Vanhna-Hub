@@ -107,7 +107,7 @@ export function Topbar({
           onClick={onToggleSplit}
           aria-label="Bật hoặc tắt chế độ chia đôi màn hình"
           aria-pressed={splitMode}
-          title="Chia đôi VANHMICO & CleanBox (Alt+S)"
+          title="Chia đôi 2 ứng dụng (Alt+S)"
         >
           <Icon name="split" size={19} />
         </button>

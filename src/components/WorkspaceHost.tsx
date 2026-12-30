@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { buildAppUrl, INSTALLED_APPS } from '../config/apps.registry';
-import { isUsingLiveApp } from '../services/updates';
+import { getLiveOverride } from '../services/updates';
 import { AppAvatar, Icon } from './Icons';
 
 interface WorkspaceHostProps {
@@ -71,7 +71,18 @@ export function WorkspaceHost({
 
         const isPaneVisible = isVisiblePane(app.id);
         const token = reloadTokens[app.id] || 0;
-        const src = buildAppUrl(app, appPaths[app.id], isUsingLiveApp(app.id));
+        const liveOverride = getLiveOverride(app.id);
+        const cacheBuster = liveOverride
+          ? `${liveOverride.commit.slice(0, 7)}${token > 0 ? `-${token}` : ''}`
+          : token > 0
+            ? `r${token}`
+            : undefined;
+        const src = buildAppUrl(app, appPaths[app.id], Boolean(liveOverride), cacheBuster);
+        const displayVersion = liveOverride?.version
+          ? `${liveOverride.version} · Trực tuyến`
+          : liveOverride
+            ? 'Bản mới nhất · Trực tuyến'
+            : app.version;
 
         const splitSlot: 0 | 1 | -1 = splitMode
           ? splitPair[0] === app.id
@@ -137,7 +148,7 @@ export function WorkspaceHost({
                     <>
                       <span className="pane-bar-name">{app.name}</span>
                       <span className="muted pane-bar-version" style={{ fontWeight: 400 }}>
-                        {app.version}
+                        {displayVersion}
                       </span>
                     </>
                   )}

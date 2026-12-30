@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { unregisterChildServiceWorkers } from '../services/updates';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -29,9 +30,13 @@ export function usePwaInstall() {
     window.addEventListener('offline', onOffline);
 
     if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+      // Gỡ bỏ SW con cũ dưới /apps/ để không còn lỗi kẹt bản cũ hoặc xóa nhầm cache của Hub
+      void unregisterChildServiceWorkers();
+
       navigator.serviceWorker
-        .register('./sw.js')
+        .register('./sw.js', { updateViaCache: 'none' })
         .then((reg) => {
+          void reg.update().catch(() => {});
           reg.addEventListener('updatefound', () => {
             const nw = reg.installing;
             if (!nw) return;

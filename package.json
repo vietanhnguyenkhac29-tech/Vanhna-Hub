@@ -1,8 +1,8 @@
 {
   "name": "vanhna-hub",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
-  "description": "Vanhna Hub — A calm, offline-first personal app hub uniting VANHMICO and CleanBox across Web PWA, Desktop (Electron), and Mobile (Capacitor).",
+  "description": "Vanhna Hub — A calm, offline-first personal app hub uniting VANHMICO, CleanBox, Shenhe Translate, YIBOHUY, and Hosheno across Web PWA, Desktop (Electron), and Mobile (Capacitor).",
   "author": {
     "name": "Nguyen Khac Viet Anh (Vanhna)",
     "email": "vietanhnguyenkhac29@gmail.com"
