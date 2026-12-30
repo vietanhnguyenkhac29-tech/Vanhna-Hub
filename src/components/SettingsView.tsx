@@ -296,10 +296,9 @@ export function SettingsView({ settings, onUpdateSettings, onToast }: SettingsVi
           </h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 10 }}>
             {[
-              ['Ctrl + K', 'Tìm ứng dụng & 27 công cụ'],
+              ['Ctrl + K', 'Tìm ứng dụng & công cụ'],
               ['Alt + 0', 'Về Trang chủ'],
-              ['Alt + 1', 'Mở VANHMICO'],
-              ['Alt + 2', 'Mở CleanBox'],
+              ['Alt + 1 → 5', 'Mở nhanh từng ứng dụng'],
               ['Alt + S', 'Bật/tắt Chia đôi màn hình'],
               ['Alt + L', 'Bật Khóa đồng hành']
             ].map(([k, desc]) => (

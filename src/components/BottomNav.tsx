@@ -4,7 +4,7 @@ import { Icon } from './Icons';
 interface BottomNavProps {
   route: RouteState;
   onNavigateHome: () => void;
-  onOpenApp: (appId: string) => void;
+  onOpenAppsDrawer: () => void;
   onOpenView: (view: Exclude<HubView, 'home' | 'app'>) => void;
   onOpenSearch: () => void;
 }
@@ -12,7 +12,7 @@ interface BottomNavProps {
 export function BottomNav({
   route,
   onNavigateHome,
-  onOpenApp,
+  onOpenAppsDrawer,
   onOpenView,
   onOpenSearch
 }: BottomNavProps) {
@@ -31,24 +31,13 @@ export function BottomNav({
 
       <button
         type="button"
-        className={`bnav-btn ${route.view === 'app' && route.appId === 'vanhmico' ? 'active' : ''}`}
-        onClick={() => onOpenApp('vanhmico')}
+        className={`bnav-btn ${route.view === 'app' ? 'active' : ''}`}
+        onClick={onOpenAppsDrawer}
       >
         <span className="bnav-icon">
-          <Icon name="vanhmico" size={20} />
+          <Icon name="gridDots" size={20} />
         </span>
-        <span>VANHMICO</span>
-      </button>
-
-      <button
-        type="button"
-        className={`bnav-btn ${route.view === 'app' && route.appId === 'cleanbox' ? 'active' : ''}`}
-        onClick={() => onOpenApp('cleanbox')}
-      >
-        <span className="bnav-icon">
-          <Icon name="cleanbox" size={20} />
-        </span>
-        <span>CleanBox</span>
+        <span>Ứng dụng</span>
       </button>
 
       <button type="button" className="bnav-btn" onClick={onOpenSearch}>
@@ -67,6 +56,17 @@ export function BottomNav({
           <Icon name="storage" size={20} />
         </span>
         <span>Sao lưu</span>
+      </button>
+
+      <button
+        type="button"
+        className={`bnav-btn ${route.view === 'settings' ? 'active' : ''}`}
+        onClick={() => onOpenView('settings')}
+      >
+        <span className="bnav-icon">
+          <Icon name="settings" size={20} />
+        </span>
+        <span>Cài đặt</span>
       </button>
     </nav>
   );

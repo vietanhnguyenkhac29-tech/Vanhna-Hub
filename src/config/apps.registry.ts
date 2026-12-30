@@ -37,6 +37,7 @@ export type AppIconName =
   | 'wallet'
   | 'book'
   | 'translate'
+  | 'sunCloud'
   | 'play'
   | 'chat'
   | 'cloud';
@@ -389,6 +390,118 @@ export const INSTALLED_APPS: EcosystemApp[] = [
         path: 'index.html#zip-tool',
         icon: 'zip',
         category: 'Tiện ích'
+      }
+    ]
+  },
+  {
+    id: 'shenhe-translate',
+    name: 'Shenhe Translate',
+    shortName: 'Shenhe',
+    tagline: 'Dịch thuật đa ngôn ngữ, OCR ảnh, tài liệu & Flashcard',
+    description:
+      'Ứng dụng dịch thuật phong cách Shenhe nhẹ nhàng: quản lý từ điển thuật ngữ riêng, đối chiếu 2 nguồn dịch, dịch ngược kiểm chứng, phiên âm Pinyin/Romaji và ôn tập Flashcard.',
+    version: 'v1.0.0',
+    status: 'installed',
+    accentVar: 'var(--app-shenhe)',
+    softBgVar: 'var(--app-shenhe-soft)',
+    borderVar: 'var(--app-shenhe-border)',
+    icon: 'translate',
+    avatarUrl: './apps/shenhe-translate/assets/icon-192.png',
+    repoUrl: 'https://github.com/vietanhnguyenkhac29-tech/Shenhe-Translate',
+    repoSlug: 'vietanhnguyenkhac29-tech/Shenhe-Translate',
+    pinnedCommit: '60f2fb29aa2e522493d2b1f5191d676439d3e0cb',
+    entryUrl: './apps/shenhe-translate/index.html',
+    fallbackUrl: 'https://vietanhnguyenkhac29-tech.github.io/Shenhe-Translate/',
+    allowPermissions: 'camera; microphone; clipboard-read; clipboard-write; autoplay; fullscreen',
+    storageKeys: {
+      localStorageKeys: ['shenheHistory', 'shenheSettings', 'shenheStats'],
+      localStoragePrefixes: ['shenhe'],
+      indexedDbs: []
+    },
+    shortcuts: [
+      {
+        id: 'translate-text',
+        label: 'Dịch văn bản',
+        description: 'Dịch đa ngôn ngữ, phiên âm & đối chiếu 2 nguồn dịch',
+        keywords: ['dich', 'translate', 'ngon ngu', 'pinyin', 'romaji', 'shenhe'],
+        path: 'index.html',
+        icon: 'translate',
+        category: 'Shenhe Translate',
+        defaultPinned: true
+      }
+    ]
+  },
+  {
+    id: 'yibohuy',
+    name: 'YIBOHUY',
+    shortName: 'YIBOHUY',
+    tagline: 'Khám phá thời tiết vui nhộn dành cho trẻ em',
+    description:
+      'Ứng dụng thời tiết trực quan giúp các bạn nhỏ tìm hiểu nắng, mưa, gió, nhiệt độ và gợi ý trang phục phù hợp theo từng thành phố.',
+    version: 'v1.0.0',
+    status: 'installed',
+    accentVar: 'var(--app-yibohuy)',
+    softBgVar: 'var(--app-yibohuy-soft)',
+    borderVar: 'var(--app-yibohuy-border)',
+    icon: 'sunCloud',
+    avatarUrl: './apps/yibohuy/icon-192.png',
+    repoUrl: 'https://github.com/vietanhnguyenkhac29-tech/YIBOHUY-the-weather-app-for-children',
+    repoSlug: 'vietanhnguyenkhac29-tech/YIBOHUY-the-weather-app-for-children',
+    pinnedCommit: '27e57bb0295da9b2f71280469223216ce65a21cc',
+    entryUrl: './apps/yibohuy/index.html',
+    fallbackUrl: 'https://vietanhnguyenkhac29-tech.github.io/YIBOHUY-the-weather-app-for-children/',
+    allowPermissions: 'geolocation; fullscreen',
+    storageKeys: {
+      localStorageKeys: ['pwa-dismissed'],
+      localStoragePrefixes: ['yibohuy'],
+      indexedDbs: []
+    },
+    shortcuts: [
+      {
+        id: 'weather-home',
+        label: 'Xem thời tiết',
+        description: 'Dự báo thời tiết vui nhộn & trực quan cho trẻ em',
+        keywords: ['thoi tiet', 'weather', 'nang', 'mua', 'tre em', 'yibohuy'],
+        path: 'index.html',
+        icon: 'sunCloud',
+        category: 'YIBOHUY'
+      }
+    ]
+  },
+  {
+    id: 'hosheno',
+    name: 'Hosheno',
+    shortName: 'Hosheno',
+    tagline: 'Từ điển & cuốn sách web nhập môn lập trình',
+    description:
+      'Cẩm nang lập trình mở dạng sách kỹ thuật số: 63 tài nguyên chọn lọc theo 10 danh mục cốt lõi, dẫn thẳng tới tài liệu chính thống và lưu trang yêu thích cục bộ.',
+    version: 'v1.0.0',
+    status: 'installed',
+    accentVar: 'var(--app-hosheno)',
+    softBgVar: 'var(--app-hosheno-soft)',
+    borderVar: 'var(--app-hosheno-border)',
+    icon: 'book',
+    avatarUrl: './apps/hosheno/assets/icon-192.png',
+    repoUrl: 'https://github.com/vietanhnguyenkhac29-tech/Hosheno-a-book-programmers',
+    repoSlug: 'vietanhnguyenkhac29-tech/Hosheno-a-book-programmers',
+    pinnedCommit: 'cf037e8a3091bfec7a2e2c310f5ec0102f504323',
+    entryUrl: './apps/hosheno/index.html',
+    fallbackUrl: 'https://vietanhnguyenkhac29-tech.github.io/Hosheno-a-book-programmers/',
+    allowPermissions: 'clipboard-read; clipboard-write; fullscreen',
+    storageKeys: {
+      localStorageKeys: ['hosheno_bookmarks', 'hosheno_theme'],
+      localStoragePrefixes: ['hosheno_'],
+      indexedDbs: []
+    },
+    shortcuts: [
+      {
+        id: 'book-home',
+        label: 'Sách lập trình',
+        description: 'Tra cứu 63 tài nguyên học lập trình theo từng chương',
+        keywords: ['sach', 'lap trinh', 'tu dien', 'code', 'hoc code', 'hosheno'],
+        path: 'index.html',
+        icon: 'book',
+        category: 'Hosheno'
       }
     ]
   }

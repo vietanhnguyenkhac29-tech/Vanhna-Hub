@@ -14,16 +14,23 @@ import { detectOs } from '../src/services/platform';
 import { formatBytes, sanitizeHubSettings } from '../src/services/storage';
 
 describe('Vanhna Hub — Registry & Search', () => {
-  it('chỉ hiển thị đúng 2 ứng dụng đã tích hợp: VANHMICO & CleanBox kèm avatar thật', () => {
-    expect(INSTALLED_APPS.map((a) => a.id)).toEqual(['vanhmico', 'cleanbox']);
-    const cleanbox = getAppById('cleanbox');
-    const vanhmico = getAppById('vanhmico');
-    expect(vanhmico?.shortcuts.length).toBe(3);
-    expect(cleanbox?.shortcuts.length).toBe(24);
-    expect(vanhmico?.avatarUrl).toBe('./apps/vanhmico/assets/icons/icon-192.png');
-    expect(cleanbox?.avatarUrl).toBe('./apps/cleanbox/assets/icon-192.png');
-    expect(vanhmico?.pinnedCommit).toMatch(/^[0-9a-f]{40}$/);
-    expect(cleanbox?.pinnedCommit).toMatch(/^[0-9a-f]{40}$/);
+  it('hiển thị đúng 5 ứng dụng đã tích hợp kèm avatar PNG thật & commit SHA', () => {
+    expect(INSTALLED_APPS.map((a) => a.id)).toEqual([
+      'vanhmico',
+      'cleanbox',
+      'shenhe-translate',
+      'yibohuy',
+      'hosheno'
+    ]);
+    expect(getAppById('vanhmico')?.shortcuts.length).toBe(3);
+    expect(getAppById('cleanbox')?.shortcuts.length).toBe(24);
+    expect(getAppById('shenhe-translate')?.avatarUrl).toBe('./apps/shenhe-translate/assets/icon-192.png');
+    expect(getAppById('yibohuy')?.avatarUrl).toBe('./apps/yibohuy/icon-192.png');
+    expect(getAppById('hosheno')?.avatarUrl).toBe('./apps/hosheno/assets/icon-192.png');
+    for (const app of INSTALLED_APPS) {
+      expect(app.pinnedCommit).toMatch(/^[0-9a-f]{40}$/);
+      expect(app.avatarUrl).toBeTruthy();
+    }
   });
 
   it('tìm kiếm tiếng Việt không dấu chính xác', () => {
@@ -38,6 +45,15 @@ describe('Vanhna Hub — Registry & Search', () => {
 
     const speech = searchEntries('phat am', entries);
     expect(speech.some((e) => e.key === 'vanhmico:pronunciation')).toBe(true);
+
+    const weather = searchEntries('thoi tiet', entries);
+    expect(weather.some((e) => e.key === 'yibohuy:weather-home')).toBe(true);
+
+    const translate = searchEntries('dich', entries);
+    expect(translate.some((e) => e.key === 'shenhe-translate:translate-text')).toBe(true);
+
+    const book = searchEntries('lap trinh', entries);
+    expect(book.some((e) => e.key === 'hosheno:book-home')).toBe(true);
   });
 
   it('ngăn chặn path traversal khi ghép URL ứng dụng con', () => {

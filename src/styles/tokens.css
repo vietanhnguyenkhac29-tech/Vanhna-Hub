@@ -37,6 +37,18 @@
   --app-cleanbox-soft: #e1f1ee;
   --app-cleanbox-border: #9ac6bf;
 
+  --app-shenhe: #3b7391;
+  --app-shenhe-soft: #e4f0f7;
+  --app-shenhe-border: #a3c7dc;
+
+  --app-yibohuy: #a67527;
+  --app-yibohuy-soft: #faf1dc;
+  --app-yibohuy-border: #e1c487;
+
+  --app-hosheno: #3e5470;
+  --app-hosheno-soft: #e7ecf2;
+  --app-hosheno-border: #aebccd;
+
   --accent-amber: #a87228;
   --accent-amber-soft: #faf1e1;
   --accent-amber-border: #e0c18d;
@@ -154,6 +166,18 @@
   --app-cleanbox: #76c0b5;
   --app-cleanbox-soft: #233b37;
   --app-cleanbox-border: #3e6861;
+
+  --app-shenhe: #82bad6;
+  --app-shenhe-soft: #233743;
+  --app-shenhe-border: #3d6075;
+
+  --app-yibohuy: #e5bc71;
+  --app-yibohuy-soft: #3b3222;
+  --app-yibohuy-border: #665536;
+
+  --app-hosheno: #9bb4d4;
+  --app-hosheno-soft: #27313e;
+  --app-hosheno-border: #44566c;
 
   --accent-amber: #dfb16c;
   --accent-amber-soft: #3d3324;

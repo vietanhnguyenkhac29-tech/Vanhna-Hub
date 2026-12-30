@@ -71,6 +71,7 @@ const PATHS: Record<string, string> = {
   wallet: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12.5h5"/><circle cx="16.5" cy="12.5" r="0.8" fill="currentColor" stroke="none"/>',
   book: '<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2Z"/><path d="M8 7h6"/>',
   translate: '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>',
+  sunCloud: '<path d="M12 3v2m6.4 1.6-1.4 1.4M21 12h-2M5 12H3m3-5 1.4 1.4"/><circle cx="11" cy="11" r="3.5"/><path d="M9 19h8.5a3.5 3.5 0 0 0 .5-7 5 5 0 0 0-9.6-1 3.5 3.5 0 0 0 .6 8Z"/>',
   play: '<polygon points="6 4 20 12 6 20 6 4"/>',
   chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12Z"/>',
   cloud: '<path d="M17.5 19H7a4 4 0 0 1-.8-7.9A5.5 5.5 0 0 1 17 10a4.5 4.5 0 0 1 .5 9Z"/>',

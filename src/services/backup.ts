@@ -65,6 +65,9 @@ export async function createUnifiedBackup(): Promise<VanhnaHubBackupPayload> {
   const hubSettings = loadHubSettings();
   const vanhmicoLocal = collectLocalKeys((k) => k.startsWith('vanhmico.'));
   const cleanboxLocal = collectLocalKeys((k) => k.startsWith('cleanbox-') || k.startsWith('cb-'));
+  const extraAppsLocal = collectLocalKeys(
+    (k) => k.startsWith('shenhe') || k.startsWith('hosheno_') || k === 'pwa-dismissed'
+  );
   const customCards = await readVanhmicoCustomCards();
 
   return {
@@ -83,7 +86,10 @@ export async function createUnifiedBackup(): Promise<VanhnaHubBackupPayload> {
         customCards
       },
       cleanbox: {
-        localStorage: cleanboxLocal
+        localStorage: {
+          ...cleanboxLocal,
+          ...extraAppsLocal
+        }
       }
     }
   };
@@ -164,10 +170,17 @@ export function validateBackupJson(rawText: string): {
     }
   }
 
+  const isAllowedAppKey = (k: string) =>
+    k.startsWith('cleanbox-') ||
+    k.startsWith('cb-') ||
+    k.startsWith('shenhe') ||
+    k.startsWith('hosheno_') ||
+    k === 'pwa-dismissed';
+
   const cleanCbLocal: Record<string, string> = {};
   if (cbRaw.localStorage && typeof cbRaw.localStorage === 'object') {
     for (const [k, v] of Object.entries(cbRaw.localStorage as Record<string, unknown>)) {
-      if ((k.startsWith('cleanbox-') || k.startsWith('cb-')) && typeof v === 'string') {
+      if (isAllowedAppKey(k) && typeof v === 'string') {
         cleanCbLocal[k] = v;
       }
     }
@@ -266,7 +279,15 @@ export async function restoreUnifiedBackup(payload: VanhnaHubBackupPayload): Pro
     if (k.startsWith('vanhmico.')) safeSetItem(k, v);
   }
   for (const [k, v] of Object.entries(payload.apps.cleanbox.localStorage)) {
-    if (k.startsWith('cleanbox-') || k.startsWith('cb-')) safeSetItem(k, v);
+    if (
+      k.startsWith('cleanbox-') ||
+      k.startsWith('cb-') ||
+      k.startsWith('shenhe') ||
+      k.startsWith('hosheno_') ||
+      k === 'pwa-dismissed'
+    ) {
+      safeSetItem(k, v);
+    }
   }
 
   if (payload.apps.vanhmico.customCards.length > 0) {

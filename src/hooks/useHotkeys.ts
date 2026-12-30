@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { INSTALLED_APPS } from '../config/apps.registry';
 
 interface HotkeyHandlers {
   onOpenSearch: () => void;
@@ -29,12 +30,13 @@ export function useHotkeys(handlers: HotkeyHandlers) {
         if (key === '0') {
           event.preventDefault();
           handlers.onGoHome();
-        } else if (key === '1') {
-          event.preventDefault();
-          handlers.onOpenApp('vanhmico');
-        } else if (key === '2') {
-          event.preventDefault();
-          handlers.onOpenApp('cleanbox');
+        } else if (/^[1-9]$/.test(key)) {
+          const idx = Number(key) - 1;
+          const target = INSTALLED_APPS[idx];
+          if (target) {
+            event.preventDefault();
+            handlers.onOpenApp(target.id);
+          }
         } else if (key === 's') {
           event.preventDefault();
           handlers.onToggleSplit();

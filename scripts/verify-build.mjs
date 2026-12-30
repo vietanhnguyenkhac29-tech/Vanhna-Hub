@@ -25,6 +25,15 @@ const REQUIRED_PATHS = [
   'apps/cleanbox/js/core.js',
   'apps/cleanbox/assets/icon-192.png',
   'apps/cleanbox/vanhnahub-meta.json',
+  'apps/shenhe-translate/index.html',
+  'apps/shenhe-translate/assets/icon-192.png',
+  'apps/shenhe-translate/vanhnahub-meta.json',
+  'apps/yibohuy/index.html',
+  'apps/yibohuy/icon-192.png',
+  'apps/yibohuy/vanhnahub-meta.json',
+  'apps/hosheno/index.html',
+  'apps/hosheno/assets/icon-192.png',
+  'apps/hosheno/vanhnahub-meta.json',
   '.nojekyll'
 ];
 
@@ -85,6 +94,6 @@ const hubBytes = totalBytes - appsBytes;
 
 console.log('\n✓ Xác thực bản build Vanhna Hub thành công:');
 console.log(`  - Dung lượng Hub Shell: ${(hubBytes / 1024).toFixed(1)} KB`);
-console.log(`  - Dung lượng Apps tích hợp (VANHMICO + CleanBox): ${(appsBytes / 1024 / 1024).toFixed(2)} MB`);
+console.log(`  - Dung lượng Apps tích hợp (5 ứng dụng): ${(appsBytes / 1024 / 1024).toFixed(2)} MB`);
 console.log(`  - Tổng dung lượng dist/: ${(totalBytes / 1024 / 1024).toFixed(2)} MB`);
 console.log(`  - Đạt chuẩn Offline-first (Zero CDN trong Hub Shell).`);

@@ -58,6 +58,7 @@ export function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [splitMode, setSplitMode] = useState(false);
+  const [splitPair, setSplitPair] = useState<[string, string]>(['vanhmico', 'cleanbox']);
   const [locked, setLocked] = useState(false);
 
   const [mountedAppIds, setMountedAppIds] = useState<string[]>([]);
@@ -203,13 +204,27 @@ export function App() {
     setSplitMode((prev) => {
       const next = !prev;
       if (next) {
-        setMountedAppIds(['vanhmico', 'cleanbox']);
+        setMountedAppIds((ids) => Array.from(new Set([...ids, splitPair[0], splitPair[1]])));
         setSidebarCollapsed(true);
-        addToast('Đã bật chế độ chia đôi: kéo thanh giữa để chỉnh tỷ lệ.', 'info');
+        addToast('Đã bật chế độ chia đôi: chọn ứng dụng hoặc kéo thanh giữa.', 'info');
       }
       return next;
     });
-  }, [addToast]);
+  }, [splitPair, addToast]);
+
+  const handleChangeSplitPair = useCallback((slot: 0 | 1, nextAppId: string) => {
+    setSplitPair((prev) => {
+      const otherSlot = slot === 0 ? 1 : 0;
+      const updated: [string, string] = [...prev];
+      if (prev[otherSlot] === nextAppId) {
+        // Đổi vị trí hai app nếu chọn trùng
+        updated[otherSlot] = prev[slot];
+      }
+      updated[slot] = nextAppId;
+      setMountedAppIds((ids) => Array.from(new Set([...ids, updated[0], updated[1]])));
+      return updated;
+    });
+  }, []);
 
   const handleToggleLock = useCallback(() => {
     if (locked) return;
@@ -359,7 +374,9 @@ export function App() {
             appPaths={appPaths}
             reloadTokens={reloadTokens}
             splitMode={splitMode}
+            splitPair={splitPair}
             locked={locked}
+            onChangeSplitPair={handleChangeSplitPair}
             onReloadApp={handleReloadApp}
             onCloseSplit={() => setSplitMode(false)}
             onGoHome={handleNavigateHome}
@@ -371,7 +388,7 @@ export function App() {
         <BottomNav
           route={route}
           onNavigateHome={handleNavigateHome}
-          onOpenApp={handleOpenApp}
+          onOpenAppsDrawer={() => setDrawerOpen(true)}
           onOpenView={handleOpenView}
           onOpenSearch={() => setSearchOpen(true)}
         />

@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30T03:02:59.155Z",
+  "updatedAt": "2026-12-30T15:21:00+07:00",
   "apps": {
     "vanhmico": {
       "repo": "vietanhnguyenkhac29-tech/Vanhmico",
       "branch": "main",
       "commit": "e4d0c5940d3bd1699fbe50ea8be2b51d957c92b5",
-      "version": "1.0.9 (SW 1.10.1)",
+      "version": "1.0.9",
       "targetDir": "public/apps/vanhmico",
       "excludePaths": [
         ".git",
@@ -24,13 +24,59 @@
       "repo": "vietanhnguyenkhac29-tech/CleanBox",
       "branch": "main",
       "commit": "26d4e95c4265e9329a76d68ec116afaebffd38c1",
-      "version": "3.2.0",
+      "version": "3.2.1",
       "targetDir": "public/apps/cleanbox",
       "excludePaths": [
         ".git",
         ".github",
         ".gitignore",
+        "android",
         "README.md"
+      ]
+    },
+    "shenhe-translate": {
+      "repo": "vietanhnguyenkhac29-tech/Shenhe-Translate",
+      "branch": "main",
+      "commit": "60f2fb29aa2e522493d2b1f5191d676439d3e0cb",
+      "version": "1.0.0",
+      "targetDir": "public/apps/shenhe-translate",
+      "excludePaths": [
+        ".git",
+        ".github",
+        ".gitignore",
+        "README.md",
+        "TODO.md",
+        "LICENSE"
+      ]
+    },
+    "yibohuy": {
+      "repo": "vietanhnguyenkhac29-tech/YIBOHUY-the-weather-app-for-children",
+      "branch": "main",
+      "commit": "27e57bb0295da9b2f71280469223216ce65a21cc",
+      "version": "1.0.0",
+      "targetDir": "public/apps/yibohuy",
+      "excludePaths": [
+        ".git",
+        ".github",
+        ".gitignore",
+        "README.md"
+      ]
+    },
+    "hosheno": {
+      "repo": "vietanhnguyenkhac29-tech/Hosheno-a-book-programmers",
+      "branch": "main",
+      "commit": "cf037e8a3091bfec7a2e2c310f5ec0102f504323",
+      "version": "1.0.0",
+      "targetDir": "public/apps/hosheno",
+      "excludePaths": [
+        ".git",
+        ".github",
+        ".gitignore",
+        "README.md",
+        "package.json",
+        "server.js",
+        "robots.txt",
+        "sitemap.xml"
       ]
     }
   }

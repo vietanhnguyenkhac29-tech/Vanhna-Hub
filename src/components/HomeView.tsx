@@ -230,7 +230,7 @@ export function HomeView({
               </div>
               <button type="button" className="chip" onClick={onOpenSearch}>
                 <Icon name="search" size={14} />
-                <span>Tất cả 27 mục</span>
+                <span>Tất cả {allEntries.length} mục</span>
               </button>
             </div>
 
@@ -261,7 +261,7 @@ export function HomeView({
           <div className="section-header" style={{ flexWrap: 'wrap' }}>
             <div>
               <h2 className="section-title">Ứng dụng của bạn</h2>
-              <p className="section-hint">Giữ nguyên trạng thái khi chuyển đổi qua lại giữa hai ứng dụng</p>
+              <p className="section-hint">Giữ nguyên trạng thái khi chuyển đổi qua lại giữa các ứng dụng</p>
             </div>
             <button
               type="button"
@@ -416,8 +416,8 @@ export function HomeView({
                       className="nav-icon-pill"
                       style={{
                         background:
-                          item.appId === 'vanhmico' ? 'var(--app-vanhmico-soft)' : 'var(--app-cleanbox-soft)',
-                        color: item.appId === 'vanhmico' ? 'var(--app-vanhmico)' : 'var(--app-cleanbox)',
+                          INSTALLED_APPS.find((a) => a.id === item.appId)?.softBgVar || 'var(--bg-subtle)',
+                        color: INSTALLED_APPS.find((a) => a.id === item.appId)?.accentVar || 'var(--text-primary)',
                         overflow: 'hidden',
                         padding: 0
                       }}
@@ -425,7 +425,7 @@ export function HomeView({
                       <AppAvatar
                         src={INSTALLED_APPS.find((a) => a.id === item.appId)?.avatarUrl}
                         alt=""
-                        fallbackIcon={item.appId === 'vanhmico' ? 'vanhmico' : 'cleanbox'}
+                        fallbackIcon={INSTALLED_APPS.find((a) => a.id === item.appId)?.icon || 'grid'}
                         size={28}
                         iconSize={16}
                       />

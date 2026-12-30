@@ -36,7 +36,7 @@ export function Topbar({
 
   const activeApp = route.view === 'app' && route.appId ? getAppById(route.appId) : null;
   let contextLabel = 'Trang chủ';
-  if (splitMode) contextLabel = 'Chia đôi: VANHMICO & CleanBox';
+  if (splitMode) contextLabel = 'Chế độ chia đôi màn hình';
   else if (activeApp) contextLabel = activeApp.name;
   else if (route.view === 'storage') contextLabel = 'Dung lượng & Sao lưu';
   else if (route.view === 'settings') contextLabel = 'Cài đặt';
