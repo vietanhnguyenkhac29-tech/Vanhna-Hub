@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="vi" data-font-scale="normal" data-high-contrast="false" data-theme-bg="on" data-reduce-motion="false">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#faf7f0">
+  <meta name="description" content="VANHMICO — Ứng dụng web tối giản, thân thiện hỗ trợ luyện phát âm, ngôn ngữ ký hiệu và bảng giao tiếp chạm (AAC) chạy offline, hỗ trợ VI/EN/JA.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: https://api.dictionaryapi.dev https://translate.googleapis.com; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://cdn.jsdelivr.net https://storage.googleapis.com https://api.mymemory.translated.net https://api.dictionaryapi.dev; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="VANHMICO">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <title data-i18n-title="pageTitleHome">VANHMICO — Luyện phát âm, Ký hiệu tay &amp; Giao tiếp AAC</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skipToMain">Chuyển đến nội dung chính</a>
+
+  <div class="app-shell">
+    <header class="home-header">
+      <div class="brand">
+        <img class="brand__logo" src="assets/icons/shenhe-avatar.jpg" alt="Avatar VANHMICO chủ đề Shenhe" width="58" height="58">
+        <div class="brand__text">
+          <span class="brand__name">VANHMICO</span>
+          <span class="brand__tagline" data-i18n="brandTagline">Đồng hành giao tiếp dịu dàng</span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="companionLockBtn"
+        class="companion-lock"
+        aria-label="Cài đặt và Chế độ Người đồng hành. Nhấn giữ 3 giây để mở."
+        data-i18n-aria="ariaCompanionLock"
+        title="Nhấn giữ 3 giây để mở Cài đặt &amp; Chế độ Người đồng hành">
+        <span class="companion-lock__progress" aria-hidden="true"></span>
+        <span class="companion-lock__content">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="10" rx="2.5"></rect>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+          </svg>
+          <span class="companion-lock__text" data-i18n="hold3s">Giữ 3s</span>
+        </span>
+      </button>
+    </header>
+
+    <main id="main-content" class="home-main">
+      <div class="home-intro">
+        <h1 class="home-intro__title" data-i18n="homeTitle">Hôm nay mình cùng tập nhé!</h1>
+        <p class="home-intro__subtitle" data-i18n="homeSubtitle">Chạm vào một ô bên dưới để bắt đầu</p>
+      </div>
+
+      <nav aria-label="Chọn chức năng luyện tập" data-i18n-aria="ariaNavModules">
+        <div class="module-grid">
+          <a href="pronunciation.html" class="module-card module-card--pronounce">
+            <div class="module-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="26" cy="32" r="14"></circle>
+                <path d="M21 29c1.5 2 3.5 3 5 3s3.5-1 5-3"></path>
+                <circle cx="21" cy="24" r="1.5" fill="currentColor"></circle>
+                <circle cx="31" cy="24" r="1.5" fill="currentColor"></circle>
+                <path d="M44 24c4 4 4 12 0 16"></path>
+                <path d="M51 18c7 7 7 21 0 28"></path>
+              </svg>
+            </div>
+            <div class="module-card__body">
+              <h2 class="module-card__title" data-i18n="modPronounceTitle">Luyện phát âm</h2>
+              <p class="module-card__desc" data-i18n="modPronounceDesc">60 bài theo trình tự ngữ âm: nghe mẫu, soi khẩu hình, thu âm</p>
+            </div>
+            <span class="module-card__arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18l6-6-6-6"></path>
+              </svg>
+            </span>
+          </a>
+
+          <a href="sign-language.html" class="module-card module-card--sign">
+            <div class="module-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M24 34V18a3.5 3.5 0 0 1 7 0v12"></path>
+                <path d="M31 28V14a3.5 3.5 0 0 1 7 0v15"></path>
+                <path d="M38 29V18a3.5 3.5 0 0 1 7 0v18c0 11-7 18-16 18-7.5 0-12.5-4.5-15-11l-3-8a3.5 3.5 0 0 1 6.5-2.5L22 39"></path>
+              </svg>
+            </div>
+            <div class="module-card__body">
+              <h2 class="module-card__title" data-i18n="modSignTitle">Ký hiệu tay</h2>
+              <p class="module-card__desc" data-i18n="modSignDesc">60 ký hiệu sinh hoạt &amp; xã hội + AI nhận diện tay trực tiếp</p>
+            </div>
+            <span class="module-card__arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18l6-6-6-6"></path>
+              </svg>
+            </span>
+          </a>
+
+          <a href="aac-board.html" class="module-card module-card--aac">
+            <div class="module-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="10" y="10" width="20" height="20" rx="5"></rect>
+                <rect x="34" y="10" width="20" height="20" rx="5"></rect>
+                <rect x="10" y="34" width="20" height="20" rx="5"></rect>
+                <rect x="34" y="34" width="20" height="20" rx="5"></rect>
+                <path d="M17 20h6M20 17v6" stroke-width="3"></path>
+              </svg>
+            </div>
+            <div class="module-card__body">
+              <h2 class="module-card__title" data-i18n="modAacTitle">Bảng giao tiếp</h2>
+              <p class="module-card__desc" data-i18n="modAacDesc">60 thẻ từ cốt lõi, sinh hoạt &amp; nơi chốn để ghép câu dễ dàng</p>
+            </div>
+            <span class="module-card__arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18l6-6-6-6"></path>
+              </svg>
+            </span>
+          </a>
+        </div>
+      </nav>
+
+      <section id="dailyCheerCard" class="daily-cheer" aria-live="polite" hidden>
+        <div class="daily-cheer__top">
+          <span class="daily-cheer__badge" data-i18n="dailyCardBadge">Lời khích lệ hôm nay</span>
+          <button type="button" id="shuffleDailyCheerBtn" class="daily-cheer__btn" data-i18n="dailyCardShuffle">Lời khác</button>
+        </div>
+        <p id="dailyCheerTitle" class="daily-cheer__title"></p>
+        <p id="dailyCheerBody" class="daily-cheer__body"></p>
+      </section>
+
+      <div id="installBar" class="install-bar" hidden>
+        <button type="button" id="installPwaBtn" class="big-btn big-btn--compact big-btn--primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"></path>
+            <path d="M7 10l5 5 5-5"></path>
+            <path d="M5 20h14"></path>
+          </svg>
+          <span data-i18n="installBtn">Cài ứng dụng ra màn hình chính</span>
+        </button>
+      </div>
+    </main>
+
+    <footer class="home-footer">
+      <p class="medical-note">
+        <strong data-i18n="medicalNoteLabel">Lưu ý chuyên môn:</strong>
+        <span data-i18n="medicalNoteHome">VANHMICO là công cụ hỗ trợ luyện tập và giao tiếp tại nhà, không thay thế phác đồ chẩn đoán hoặc điều trị của bác sĩ và chuyên gia âm ngữ trị liệu. Mọi hình ảnh, âm thanh thu âm đều được xử lý và lưu cục bộ ngay trên thiết bị của bạn.</span>
+      </p>
+    </footer>
+  </div>
+
+  <!-- Hộp thoại Cài đặt đa dạng & Chế độ Người đồng hành -->
+  <div id="companionModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="companionModalTitle">
+    <div class="modal-card">
+      <div class="modal-card__header">
+        <h2 id="companionModalTitle" class="modal-card__title" data-i18n="settingsTitle">Cài đặt &amp; Chế độ Người đồng hành</h2>
+        <button type="button" id="closeCompanionModal" class="modal-close" aria-label="Đóng" data-i18n-aria="ariaClose">&times;</button>
+      </div>
+
+      <p class="field__hint" data-i18n="settingsHint">Mọi cài đặt được lưu ngay trên trình duyệt này (LocalStorage), không gửi đi bất kỳ đâu.</p>
+
+      <!-- Ngôn ngữ giao diện & toàn bộ bài tập -->
+      <div class="settings-group">
+        <h3 class="settings-group__title" data-i18n="settingsLangTitle">Ngôn ngữ giao diện &amp; toàn bộ bài tập</h3>
+        <div class="speed-toggle" role="group" aria-label="Chọn ngôn ngữ" data-i18n-aria="ariaSelectLang">
+          <button type="button" class="speed-toggle__btn" data-setting="language" data-value="vi" data-type="string" aria-pressed="true">Tiếng Việt</button>
+          <button type="button" class="speed-toggle__btn" data-setting="language" data-value="en" data-type="string" aria-pressed="false">English</button>
+          <button type="button" class="speed-toggle__btn" data-setting="language" data-value="ja" data-type="string" aria-pressed="false">日本語</button>
+        </div>
+        <p class="field__hint" data-i18n="settingsLangHint">Khi chọn English hoặc 日本語, toàn bộ bài tập phát âm, ký hiệu tay, thẻ AAC và giải nghĩa đều chuyển đồng bộ.</p>
+      </div>
+
+      <!-- Chất lượng giọng đọc AI -->
+      <div class="settings-group">
+        <h3 class="settings-group__title" data-i18n="settingsVoiceTitle">Chất lượng giọng đọc (Voice)</h3>
+        <div class="speed-toggle" role="group" aria-label="Chọn chế độ giọng đọc">
+          <button type="button" class="speed-toggle__btn" data-setting="voiceMode" data-value="ai" data-type="string" aria-pressed="true" data-i18n="voiceModeAi">AI tự nhiên (Khuyên dùng)</button>
+          <button type="button" class="speed-toggle__btn" data-setting="voiceMode" data-value="device" data-type="string" aria-pressed="false" data-i18n="voiceModeDevice">Giọng thiết bị (Offline)</button>
+        </div>
+        <p class="field__hint" data-i18n="settingsVoiceHint">Giọng AI giúp tiếng Việt, Anh, Nhật rõ chữ và ít rè hơn (cần mạng; mất mạng sẽ tự chuyển về giọng thiết bị tốt nhất).</p>
+      </div>
+
+      <!-- Tốc độ đọc mặc định -->
+      <div class="settings-group">
+        <h3 class="settings-group__title" data-i18n="settingsSpeedTitle">Tốc độ đọc mặc định</h3>
+        <div class="settings-row">
+          <span data-i18n="modPronounceTitle">Luyện phát âm</span>
+          <div class="speed-toggle" role="group" aria-label="Tốc độ mặc định Luyện phát âm">
+            <button type="button" class="speed-toggle__btn" data-setting="pronounceSpeed" data-value="0.6" data-type="number" aria-pressed="false">0.6x</button>
+            <button type="button" class="speed-toggle__btn" data-setting="pronounceSpeed" data-value="1.0" data-type="number" aria-pressed="true">1.0x</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <span data-i18n="modSignTitle">Ký hiệu tay</span>
+          <div class="speed-toggle" role="group" aria-label="Tốc độ mặc định Ký hiệu tay">
+            <button type="button" class="speed-toggle__btn" data-setting="signSpeed" data-value="0.5" data-type="number" aria-pressed="false">0.5x</button>
+            <button type="button" class="speed-toggle__btn" data-setting="signSpeed" data-value="0.75" data-type="number" aria-pressed="true">0.75x</button>
+            <button type="button" class="speed-toggle__btn" data-setting="signSpeed" data-value="1.0" data-type="number" aria-pressed="false">1.0x</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <span data-i18n="modAacTitle">Bảng giao tiếp AAC</span>
+          <div class="speed-toggle" role="group" aria-label="Tốc độ mặc định Bảng AAC">
+            <button type="button" class="speed-toggle__btn" data-setting="aacSpeed" data-value="0.75" data-type="number" aria-pressed="false">0.75x</button>
+            <button type="button" class="speed-toggle__btn" data-setting="aacSpeed" data-value="1.0" data-type="number" aria-pressed="true">1.0x</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cỡ chữ & Trợ năng -->
+      <div class="settings-group">
+        <h3 class="settings-group__title" data-i18n="settingsDisplayTitle">Hiển thị &amp; Trợ năng</h3>
+        <div class="settings-row">
+          <span data-i18n="settingsFontSize">Cỡ chữ</span>
+          <div class="speed-toggle" role="group" aria-label="Chọn cỡ chữ">
+            <button type="button" class="speed-toggle__btn" data-setting="fontScale" data-value="normal" data-type="string" aria-pressed="true" data-i18n="fontNormal">Vừa</button>
+            <button type="button" class="speed-toggle__btn" data-setting="fontScale" data-value="large" data-type="string" aria-pressed="false" data-i18n="fontLarge">Lớn</button>
+            <button type="button" class="speed-toggle__btn" data-setting="fontScale" data-value="xlarge" data-type="string" aria-pressed="false" data-i18n="fontXLarge">Rất lớn</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <span data-i18n="settingsBg">Ảnh nền Shenhe pastel</span>
+          <div class="speed-toggle" role="group" aria-label="Bật tắt ảnh nền Shenhe">
+            <button type="button" class="speed-toggle__btn" data-setting="showThemeBg" data-value="true" data-type="boolean" aria-pressed="true" data-i18n="optOn">Bật</button>
+            <button type="button" class="speed-toggle__btn" data-setting="showThemeBg" data-value="false" data-type="boolean" aria-pressed="false" data-i18n="optOff">Tắt</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <span data-i18n="settingsContrast">Tương phản cao</span>
+          <div class="speed-toggle" role="group" aria-label="Bật tắt tương phản cao">
+            <button type="button" class="speed-toggle__btn" data-setting="highContrast" data-value="false" data-type="boolean" aria-pressed="true" data-i18n="optOff">Tắt</button>
+            <button type="button" class="speed-toggle__btn" data-setting="highContrast" data-value="true" data-type="boolean" aria-pressed="false" data-i18n="optOn">Bật</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <span data-i18n="settingsReduceMotion">Giảm chuyển động</span>
+          <div class="speed-toggle" role="group" aria-label="Bật tắt giảm chuyển động">
+            <button type="button" class="speed-toggle__btn" data-setting="reduceMotion" data-value="false" data-type="boolean" aria-pressed="true" data-i18n="optOff">Tắt</button>
+            <button type="button" class="speed-toggle__btn" data-setting="reduceMotion" data-value="true" data-type="boolean" aria-pressed="false" data-i18n="optOn">Bật</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <span data-i18n="settingsAutoSpeak">Tự đọc khi chạm thẻ AAC</span>
+          <div class="speed-toggle" role="group" aria-label="Bật tắt tự đọc khi chạm thẻ AAC">
+            <button type="button" class="speed-toggle__btn" data-setting="autoSpeakOnTap" data-value="true" data-type="boolean" aria-pressed="true" data-i18n="optOn">Bật</button>
+            <button type="button" class="speed-toggle__btn" data-setting="autoSpeakOnTap" data-value="false" data-type="boolean" aria-pressed="false" data-i18n="optOff">Tắt</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <span data-i18n="settingsApi">API Dịch &amp; IPA miễn phí</span>
+          <div class="speed-toggle" role="group" aria-label="Bật tắt API dịch và phiên âm">
+            <button type="button" class="speed-toggle__btn" data-setting="enableLearningApi" data-value="true" data-type="boolean" aria-pressed="true" data-i18n="optOn">Bật</button>
+            <button type="button" class="speed-toggle__btn" data-setting="enableLearningApi" data-value="false" data-type="boolean" aria-pressed="false" data-i18n="optOff">Tắt</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bộ ảnh Shenhe để tải dùng cho máy tính / điện thoại / avatar -->
+      <div class="settings-group">
+        <h3 class="settings-group__title" data-i18n="settingsGalleryTitle">Bộ ảnh Shenhe (Avatar / PC / Điện thoại)</h3>
+        <div class="shenhe-gallery">
+          <a class="shenhe-thumb" href="assets/icons/shenhe-avatar.jpg" download="shenhe-avatar.jpg">
+            <img src="assets/icons/shenhe-avatar.jpg" alt="Avatar Shenhe" width="120" height="120">
+            <span data-i18n="downloadAvatar">Tải Avatar</span>
+          </a>
+          <a class="shenhe-thumb" href="assets/images/shenhe-desktop.jpg" download="shenhe-desktop.jpg">
+            <img src="assets/images/shenhe-desktop.jpg" alt="Hình nền máy tính Shenhe" width="120" height="120">
+            <span data-i18n="downloadPc">Tải nền PC</span>
+          </a>
+          <a class="shenhe-thumb" href="assets/images/shenhe-mobile.jpg" download="shenhe-mobile.jpg">
+            <img src="assets/images/shenhe-mobile.jpg" alt="Hình nền điện thoại Shenhe" width="120" height="120">
+            <span data-i18n="downloadMobile">Tải nền Mobile</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <h3 class="settings-group__title" data-i18n="dailyReminderSectionTitle">Thông báo khích lệ hằng ngày</h3>
+        <div class="settings-row">
+          <span data-i18n="dailyReminderToggleLabel">Nhắc nhẹ mỗi ngày</span>
+          <div class="speed-toggle" role="group" aria-label="Bật tắt thông báo khích lệ hằng ngày">
+            <button type="button" class="speed-toggle__btn" data-setting="dailyReminderEnabled" data-value="false" data-type="boolean" aria-pressed="true" data-i18n="optOff">Tắt</button>
+            <button type="button" class="speed-toggle__btn" data-setting="dailyReminderEnabled" data-value="true" data-type="boolean" aria-pressed="false" data-i18n="optOn">Bật</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <label for="dailyReminderTimeInput" data-i18n="dailyReminderTimeLabel">Giờ nhắc</label>
+          <input id="dailyReminderTimeInput" type="time" class="reminder-time-input" value="09:00">
+        </div>
+        <div class="settings-row">
+          <span data-i18n="dailyReminderShowCardLabel">Hiện thẻ lời khen ở trang chủ</span>
+          <div class="speed-toggle" role="group" aria-label="Bật tắt thẻ lời khích lệ ở trang chủ">
+            <button type="button" class="speed-toggle__btn" data-setting="showDailyEncouragement" data-value="true" data-type="boolean" aria-pressed="true" data-i18n="optOn">Bật</button>
+            <button type="button" class="speed-toggle__btn" data-setting="showDailyEncouragement" data-value="false" data-type="boolean" aria-pressed="false" data-i18n="optOff">Tắt</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <button type="button" id="testDailyReminderBtn" class="big-btn big-btn--compact big-btn--soft-blue" data-i18n="dailyReminderTestBtn">Gửi thử thông báo</button>
+        </div>
+        <p class="field__hint" data-i18n="dailyReminderHint">Mỗi ngày 1 lời khích lệ &amp; khen ngợi do AI viết, chọn ngẫu nhiên không lặp lại để bạn vào học tự nguyện. Trên app Android sẽ hiện thông báo nền mỗi ngày; trên iPhone/máy tính hãy cài ra Màn hình chính hoặc xem ngay thẻ ở trang chủ.</p>
+      </div>
+
+      <div class="settings-group">
+        <h3 class="settings-group__title" data-i18n="settingsBackupTitle">Sao lưu &amp; Khôi phục dữ liệu</h3>
+        <p class="field__hint" data-i18n="settingsBackupHint">Xuất cài đặt và các thẻ ảnh AAC tự thêm ra tệp JSON để mang sang máy khác.</p>
+        <div class="settings-row">
+          <button type="button" id="exportBackupBtn" class="big-btn big-btn--compact big-btn--primary" data-i18n="exportBackupBtn">Xuất sao lưu (.json)</button>
+          <button type="button" id="importBackupBtn" class="big-btn big-btn--compact" data-i18n="importBackupBtn">Nhập sao lưu (.json)</button>
+          <input id="importBackupInput" type="file" accept="application/json,.json" hidden>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <h3 class="settings-group__title" data-i18n="aiCacheTitle">Mô hình AI ngoại tuyến (Gương soi)</h3>
+        <p id="aiCacheStatusText" class="field__hint" data-i18n="aiCacheChecking">Đang kiểm tra bộ nhớ đệm AI...</p>
+        <div class="settings-row">
+          <button type="button" id="precacheAiBtn" class="big-btn big-btn--compact" data-i18n="aiCacheBtn">Tải sẵn AI dùng Offline</button>
+          <button type="button" id="clearAiCacheBtn" class="big-btn big-btn--compact" data-i18n="aiCacheClearBtn">Xóa đệm AI</button>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <h3 class="settings-group__title" data-i18n="settingsDataTitle">Dữ liệu &amp; Offline</h3>
+        <p id="offlineStatusText" class="field__hint" data-i18n="offlineChecking">Đang kiểm tra bộ nhớ ngoại tuyến...</p>
+        <div class="settings-row">
+          <button type="button" id="clearCacheBtn" class="big-btn big-btn--compact" data-i18n="settingsClearCache">Xóa đệm dịch</button>
+          <button type="button" id="resetSettingsBtn" class="big-btn big-btn--compact" data-i18n="settingsReset">Khôi phục cài đặt mặc định</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="doneCompanionModal" class="big-btn big-btn--primary big-btn--compact" data-i18n="settingsDone">Hoàn tất</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/pages/home.js"></script>
+</body>
+</html>

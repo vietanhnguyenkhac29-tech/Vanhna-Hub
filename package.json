@@ -1,0 +1,42 @@
+{
+  "name": "vanhna-hub",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Vanhna Hub — A calm, offline-first personal app hub uniting VANHMICO and CleanBox across Web PWA, Desktop (Electron), and Mobile (Capacitor).",
+  "author": "Vanhna",
+  "type": "module",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/verify-build.mjs",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "sync-apps": "node scripts/sync-apps.mjs",
+    "verify": "npm run typecheck && npm test && npm run build",
+    "electron:dev": "node scripts/electron-dev.mjs",
+    "electron:build": "npm run build && electron-builder --config desktop/electron-builder.yml",
+    "electron:build:win": "npm run build && electron-builder --config desktop/electron-builder.yml --win",
+    "electron:build:mac": "npm run build && electron-builder --config desktop/electron-builder.yml --mac",
+    "electron:build:linux": "npm run build && electron-builder --config desktop/electron-builder.yml --linux",
+    "mobile:sync": "npm run build && npx cap sync"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7",
+    "vitest": "^2.1.8"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#faf7f0">
+  <meta name="description" content="60 bài luyện phát âm tiếng Việt nhẹ nhàng theo 3 nấc bài tập với hình khẩu hình, gương soi camera trước, AI nhận diện miệng và thu âm nghe lại.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: https://api.dictionaryapi.dev https://translate.googleapis.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://storage.googleapis.com https://api.mymemory.translated.net https://api.dictionaryapi.dev; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <title data-i18n-title="pageTitlePronounce">VANHMICO — Luyện phát âm</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pronunciation.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skipToMain">Chuyển đến bài tập chính</a>
+
+  <header class="topbar">
+    <div class="app-shell topbar__inner">
+      <a href="index.html" class="back-btn" aria-label="Quay lại trang chủ" data-i18n-aria="ariaBackHome">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6"></path>
+        </svg>
+        <span class="back-btn__text" data-i18n="backHome">Trang chủ</span>
+      </a>
+
+      <h1 class="topbar__title" data-i18n="modPronounceTitle">Luyện phát âm</h1>
+
+      <div class="topbar__actions">
+        <button
+          type="button"
+          id="mirrorToggleBtn"
+          class="big-btn big-btn--compact"
+          aria-pressed="false"
+          aria-label="Bật hoặc tắt Gương soi camera trước"
+          data-i18n-aria="ariaMirrorToggle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="6" width="14" height="12" rx="2.5"></rect>
+            <path d="M17 10l4-2.5v9L17 14"></path>
+          </svg>
+          <span data-i18n="mirror">Gương soi</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-shell pronounce-main">
+    <!-- 3 nấc bài tập -->
+    <div id="levelTabs" class="level-tabs" role="tablist" aria-label="Chọn nấc bài tập phát âm" data-i18n-aria="ariaLevelTabs"></div>
+
+    <!-- Thanh tốc độ và gợi ý -->
+    <div class="control-strip">
+      <div class="speed-toggle" role="group" aria-label="Chọn tốc độ đọc mẫu" data-i18n-aria="ariaPronounceSpeed">
+        <button type="button" class="speed-toggle__btn" data-speed="0.6" aria-pressed="false" data-i18n="speedSlow06">Chậm (0.6x)</button>
+        <button type="button" class="speed-toggle__btn" data-speed="1.0" aria-pressed="true" data-i18n="speedNormal10">Thường (1.0x)</button>
+      </div>
+
+      <span id="lessonProgress" class="progress-pill">1 / 22</span>
+    </div>
+
+    <div id="statusBanner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+    <!-- Khu vực tập chính: chia đôi khi bật gương soi -->
+    <section id="practiceStage" class="practice-stage" aria-label="Màn hình luyện phát âm">
+      <article class="lesson-card">
+        <div class="lesson-card__top">
+          <span id="levelBadge" class="lesson-card__level-badge">Âm đơn</span>
+          <span id="audioSourceHint" class="field__hint">Giọng đọc tiếng Việt</span>
+        </div>
+
+        <p id="lessonWord" class="lesson-word">A</p>
+        <p id="lessonSyllables" class="lesson-syllables" hidden></p>
+
+        <div class="lesson-visuals">
+          <div class="visual-box" id="illustrationBox">
+            <span id="lessonEmoji" class="visual-box__emoji" aria-hidden="true">😮</span>
+            <span class="visual-box__caption" data-i18n="illustrationCaption">Hình minh họa</span>
+          </div>
+
+          <div class="visual-box" id="mouthBox">
+            <div id="mouthVisual"></div>
+            <span class="visual-box__caption" data-i18n="mouthCaption">Khẩu hình mẫu</span>
+          </div>
+        </div>
+
+        <p id="lessonCue" class="lesson-cue">Mở miệng rộng và tròn vừa, lưỡi nằm thấp nhẹ nhàng.</p>
+
+        <div id="translationBox" class="translation-box" hidden aria-live="polite">
+          <div class="translation-box__text">
+            <span id="translatedWord" class="translation-box__word"></span>
+            <span id="translatedIpa" class="translation-box__ipa"></span>
+          </div>
+          <button type="button" id="listenTranslatedBtn" class="big-btn big-btn--compact big-btn--soft-blue">
+            <span data-i18n="listenWord">Nghe từ</span>
+          </button>
+        </div>
+      </article>
+
+      <aside id="mirrorPanel" class="mirror-panel" hidden aria-label="Gương soi khẩu hình">
+        <div class="mirror-panel__header">
+          <h2 class="mirror-panel__label" data-i18n="mirrorTitle">Gương soi của bạn</h2>
+          <div class="mirror-panel__btns">
+            <button type="button" id="mouthTrackToggleBtn" class="big-btn big-btn--compact big-btn--soft-blue" aria-pressed="false">
+              <span data-i18n="mouthTrackBtn">Nhận diện miệng</span>
+            </button>
+            <button type="button" id="closeMirrorBtn" class="big-btn big-btn--compact" data-i18n="closeMirror">Tắt gương</button>
+          </div>
+        </div>
+        <div class="mirror-stage">
+          <video id="mirrorVideo" autoplay playsinline muted hidden></video>
+          <canvas id="mouthCanvas" class="mouth-overlay-canvas" hidden aria-hidden="true"></canvas>
+          <div id="mirrorPlaceholder" class="mirror-stage__placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M5 20c1.5-4 4-6 7-6s5.5 2 7 6"></path>
+            </svg>
+            <p data-i18n="mirrorPrivacy">Hình ảnh camera chỉ hiện ngay trên máy của bạn, không lưu và không gửi đi đâu.</p>
+          </div>
+        </div>
+
+        <div id="mouthFeedbackBox" class="mouth-feedback" hidden aria-live="polite">
+          <div class="mouth-feedback__top">
+            <span id="mouthFaceBadge" class="mouth-face-badge" data-i18n="noFaceDetected">Chưa thấy khuôn mặt</span>
+            <span id="mouthScoreText" class="mouth-score-text">0%</span>
+          </div>
+
+          <div class="mouth-meter" aria-hidden="true">
+            <div id="mouthMeterFill" class="mouth-meter__fill"></div>
+          </div>
+
+          <p id="mouthFeedbackHint" class="mouth-feedback__hint" data-i18n="mouthStartHint">Bấm "Nhận diện miệng" để vẽ viền môi và xem phản hồi khẩu hình trực tiếp nhé.</p>
+
+          <div class="mouth-metrics" aria-label="Thông số khẩu hình miệng">
+            <div class="mouth-metric-pill">
+              <span class="mouth-metric-pill__label" data-i18n="metricOpen">Độ mở</span>
+              <span id="mouthOpenValue" class="mouth-metric-pill__value">—</span>
+            </div>
+            <div class="mouth-metric-pill">
+              <span class="mouth-metric-pill__label" data-i18n="metricWidth">Khóe môi</span>
+              <span id="mouthWidthValue" class="mouth-metric-pill__value">—</span>
+            </div>
+            <div class="mouth-metric-pill">
+              <span class="mouth-metric-pill__label" data-i18n="metricShape">Dáng môi</span>
+              <span id="mouthShapeValue" class="mouth-metric-pill__value">—</span>
+            </div>
+          </div>
+
+          <p class="field__hint mouth-privacy-note" data-i18n="mouthPrivacyNote">AI nhận diện khẩu hình chạy ngay trong trình duyệt, không gửi ảnh/video lên mạng.</p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Cụm 3 nút lớn ở đáy: Nghe mẫu / Thu âm / Nghe lại -->
+    <div class="action-dock" aria-label="Điều khiển luyện phát âm">
+      <button type="button" id="listenBtn" class="big-btn big-btn--soft-blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+          <path d="M18.5 5.5a9 9 0 0 1 0 13"></path>
+        </svg>
+        <span data-i18n="listen">Nghe mẫu</span>
+      </button>
+
+      <button type="button" id="recordBtn" class="big-btn big-btn--record" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+          <path d="M5 11a7 7 0 0 0 14 0"></path>
+          <path d="M12 18v3"></path>
+          <path d="M9 21h6"></path>
+        </svg>
+        <span id="recordBtnLabel" data-i18n="record">Thu âm</span>
+      </button>
+
+      <button type="button" id="playbackBtn" class="big-btn big-btn--soft-green" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="7 5 19 12 7 19 7 5"></polygon>
+        </svg>
+        <span data-i18n="playback">Nghe lại</span>
+      </button>
+    </div>
+
+    <!-- Chuyển bài Trước / Sau -->
+    <div class="nav-pair" aria-label="Chuyển bài luyện tập">
+      <button type="button" id="prevBtn" class="big-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6"></path>
+        </svg>
+        <span data-i18n="prevLesson">Bài trước</span>
+      </button>
+      <button type="button" id="nextBtn" class="big-btn big-btn--primary">
+        <span data-i18n="nextLesson">Bài tiếp</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18l6-6-6-6"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div id="scienceNoteContainer"></div>
+
+    <p class="medical-note">
+      <strong data-i18n="medicalNoteLabel">Lưu ý chuyên môn:</strong> <span data-i18n="medicalNotePronounce">Đây là công cụ hỗ trợ luyện tập tại nhà, không thay thế phác đồ của bác sĩ hoặc chuyên gia âm ngữ trị liệu. Hãy nghỉ ngắn nếu cảm thấy mỏi miệng hoặc mệt.</span>
+    </p>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/pages/pronunciation.js"></script>
+</body>
+</html>

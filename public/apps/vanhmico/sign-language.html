@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#faf7f0">
+  <meta name="description" content="60 ký hiệu tay sinh hoạt và cộng đồng thiết yếu với chế độ chạy chậm tự lặp lại, gương soi camera trước và nhận diện tay thời gian thực.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: https://api.dictionaryapi.dev https://translate.googleapis.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://storage.googleapis.com https://api.mymemory.translated.net https://api.dictionaryapi.dev; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <title data-i18n-title="pageTitleSign">VANHMICO — Ký hiệu tay</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/sign-language.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skipToMain">Chuyển đến bài tập ký hiệu tay</a>
+
+  <header class="topbar">
+    <div class="app-shell topbar__inner">
+      <a href="index.html" class="back-btn" aria-label="Quay lại trang chủ" data-i18n-aria="ariaBackHome">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6"></path>
+        </svg>
+        <span class="back-btn__text" data-i18n="backHome">Trang chủ</span>
+      </a>
+
+      <h1 class="topbar__title" data-i18n="modSignTitle">Ký hiệu tay</h1>
+
+      <div class="topbar__actions">
+        <button
+          type="button"
+          id="mirrorToggleBtn"
+          class="big-btn big-btn--compact"
+          aria-pressed="false"
+          aria-label="Bật hoặc tắt Gương soi"
+          data-i18n-aria="ariaMirrorToggle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="6" width="14" height="12" rx="2.5"></rect>
+            <path d="M17 10l4-2.5v9L17 14"></path>
+          </svg>
+          <span data-i18n="mirror">Gương soi</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-shell sign-main">
+    <div id="groupChips" class="group-chips" role="group" aria-label="Lọc theo nhóm ký hiệu" data-i18n-aria="ariaSignGroups"></div>
+
+    <div class="control-strip">
+      <div class="speed-toggle" role="group" aria-label="Chọn tốc độ lặp ký hiệu" data-i18n-aria="ariaSignSpeed">
+        <button type="button" class="speed-toggle__btn" data-speed="0.5" aria-pressed="false">0.5x</button>
+        <button type="button" class="speed-toggle__btn" data-speed="0.75" aria-pressed="true">0.75x</button>
+        <button type="button" class="speed-toggle__btn" data-speed="1.0" aria-pressed="false">1.0x</button>
+      </div>
+
+      <span id="signProgress" class="progress-pill">1 / 60</span>
+    </div>
+
+    <div id="statusBanner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+    <section id="signStage" class="sign-stage" aria-label="Khu vực luyện ký hiệu tay">
+      <article class="sign-card">
+        <div class="sign-card__top">
+          <span id="signGroupBadge" class="sign-card__group">Chào hỏi - Cảm ơn</span>
+          <span class="field__hint" data-i18n="loopHint">Tự lặp lại (loop)</span>
+        </div>
+
+        <h2 id="signTitle" class="sign-card__title">Xin chào</h2>
+
+        <div id="signDemoFrame" class="sign-demo-frame"></div>
+
+        <ol id="signSteps" class="sign-steps" aria-label="Các bước thực hiện ký hiệu" data-i18n-aria="ariaSignSteps"></ol>
+
+        <p id="signTip" class="sign-tip"></p>
+
+        <div id="translationBox" class="translation-box" hidden aria-live="polite">
+          <div class="translation-box__text">
+            <span id="translatedWord" class="translation-box__word"></span>
+            <span id="translatedIpa" class="translation-box__ipa"></span>
+          </div>
+          <button type="button" id="listenTranslatedBtn" class="big-btn big-btn--compact big-btn--soft-green">
+            <span data-i18n="listenWord">Nghe từ</span>
+          </button>
+        </div>
+
+        <div class="sign-actions">
+          <button type="button" id="speakSignBtn" class="big-btn big-btn--soft-green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+            </svg>
+            <span data-i18n="listenWord">Nghe từ</span>
+          </button>
+
+          <button type="button" id="pauseLoopBtn" class="big-btn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+              <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+            </svg>
+            <span id="pauseLoopLabel" data-i18n="pause">Tạm dừng</span>
+          </button>
+        </div>
+      </article>
+
+      <aside id="mirrorPanel" class="mirror-panel" hidden aria-label="Gương soi tập tay">
+        <div class="mirror-panel__header">
+          <h2 class="mirror-panel__label" data-i18n="mirrorTitle">Gương soi của bạn</h2>
+          <div class="mirror-panel__btns">
+            <button type="button" id="handTrackToggleBtn" class="big-btn big-btn--compact big-btn--soft-green" aria-pressed="false">
+              <span data-i18n="handTrackBtn">Nhận diện tay</span>
+            </button>
+            <button type="button" id="closeMirrorBtn" class="big-btn big-btn--compact" data-i18n="closeMirror">Tắt gương</button>
+          </div>
+        </div>
+        <div class="mirror-stage">
+          <video id="mirrorVideo" autoplay playsinline muted hidden></video>
+          <canvas id="handCanvas" class="hand-overlay-canvas" hidden aria-hidden="true"></canvas>
+          <div id="mirrorPlaceholder" class="mirror-stage__placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M5 20c1.5-4 4-6 7-6s5.5 2 7 6"></path>
+            </svg>
+            <p data-i18n="mirrorPrivacy">Hình ảnh camera chỉ xử lý trực tiếp trên thiết bị của bạn, không lưu và không gửi đi đâu.</p>
+          </div>
+        </div>
+
+        <div id="handFeedbackBox" class="hand-feedback" hidden aria-live="polite">
+          <div class="hand-feedback__top">
+            <span id="handCountBadge" class="hand-count-badge" data-i18n="noHandDetected">Chưa thấy tay</span>
+            <span id="poseScoreText" class="pose-score-text">0%</span>
+          </div>
+
+          <div class="pose-meter" aria-hidden="true">
+            <div id="poseMeterFill" class="pose-meter__fill"></div>
+          </div>
+
+          <p id="handFeedbackHint" class="hand-feedback__hint" data-i18n="handStartHint">Bật "Nhận diện tay" để theo dõi khẩu hình tay trực tiếp nhé.</p>
+
+          <div class="finger-pills" aria-label="Trạng thái 5 ngón tay">
+            <span class="finger-pill" data-finger="thumb" data-i18n="fingerThumb">Cái</span>
+            <span class="finger-pill" data-finger="index" data-i18n="fingerIndex">Trỏ</span>
+            <span class="finger-pill" data-finger="middle" data-i18n="fingerMiddle">Giữa</span>
+            <span class="finger-pill" data-finger="ring" data-i18n="fingerRing">Áp út</span>
+            <span class="finger-pill" data-finger="pinky" data-i18n="fingerPinky">Út</span>
+          </div>
+
+          <p class="field__hint hand-privacy-note" data-i18n="handPrivacyNote">AI nhận diện chạy ngay trong trình duyệt (MediaPipe Hands), không gửi ảnh/video lên mạng.</p>
+        </div>
+      </aside>
+    </section>
+
+    <div class="nav-pair" aria-label="Chuyển ký hiệu">
+      <button type="button" id="prevSignBtn" class="big-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6"></path>
+        </svg>
+        <span data-i18n="prevSign">Ký hiệu trước</span>
+      </button>
+      <button type="button" id="nextSignBtn" class="big-btn big-btn--primary">
+        <span data-i18n="nextSign">Ký hiệu tiếp</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18l6-6-6-6"></path>
+        </svg>
+      </button>
+    </div>
+
+    <section class="sign-list-section" aria-label="Danh sách ký hiệu" data-i18n-aria="ariaSignList">
+      <h2 class="sign-list-section__title" data-i18n="quickPickTitle">Chọn nhanh ký hiệu</h2>
+      <div id="signGrid" class="sign-grid"></div>
+    </section>
+
+    <div id="scienceNoteContainer"></div>
+
+    <p class="medical-note">
+      <strong data-i18n="medicalNoteLabel">Lưu ý chuyên môn:</strong> <span data-i18n="medicalNoteSign">Bộ ký hiệu sinh hoạt mang tính hỗ trợ giao tiếp gia đình tại nhà, không thay thế phác đồ của bác sĩ hoặc chuyên gia ngôn ngữ ký hiệu.</span>
+    </p>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/pages/sign-language.js"></script>
+</body>
+</html>

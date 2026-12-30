@@ -1,0 +1,68 @@
+{
+  "name": "Vanhna Hub — Không gian hệ sinh thái Vanhna",
+  "short_name": "Vanhna Hub",
+  "description": "Trung tâm tổng hợp ứng dụng Vanhna (VANHMICO & CleanBox) với thiết kế dịu mắt, thoáng đãng, chạy 100% cục bộ và hỗ trợ ngoại tuyến trên mọi thiết bị.",
+  "lang": "vi",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f6f4ef",
+  "theme_color": "#2f6f62",
+  "categories": ["productivity", "utilities", "education", "lifestyle"],
+  "icons": [
+    {
+      "src": "./icons/favicon-96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Mở VANHMICO",
+      "short_name": "VANHMICO",
+      "description": "Luyện phát âm, ký hiệu tay và bảng giao tiếp AAC",
+      "url": "./index.html#app/vanhmico"
+    },
+    {
+      "name": "Mở CleanBox",
+      "short_name": "CleanBox",
+      "description": "24 công cụ văn bản, ảnh, PDF, QR/VietQR và dữ liệu",
+      "url": "./index.html#app/cleanbox"
+    },
+    {
+      "name": "Sao lưu & Dung lượng",
+      "short_name": "Sao lưu",
+      "description": "Quản lý dung lượng thiết bị và sao lưu hợp nhất",
+      "url": "./index.html#storage"
+    }
+  ]
+}

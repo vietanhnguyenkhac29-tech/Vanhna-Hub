@@ -1,0 +1,731 @@
+/**
+ * VANHMICO - AAC Board Styles
+ * Lưới thẻ 2x2 (điện thoại), 3x3 (tablet), 4x3 (màn lớn) + Thanh ghép câu + Chế độ Người đồng hành.
+ */
+
+.aac-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-3);
+  padding-bottom: calc(var(--space-8) + 16px);
+}
+
+/* === Thanh ghép câu === */
+.sentence-bar {
+  position: sticky;
+  top: calc(var(--topbar-height) + 2px + env(safe-area-inset-top, 0px));
+  z-index: 30;
+  background: var(--bg-surface);
+  border: 3px solid var(--mod-aac-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-3);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sentence-strip {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-soft);
+  border: 2px dashed var(--border-strong);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+/* Tránh toast che thanh ghép câu trên bảng AAC */
+.toast {
+  top: auto;
+  bottom: max(var(--space-4), env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 12px);
+}
+
+/* Điện thoại xoay ngang / màn hình rất hẹp: bỏ sticky thanh câu để nhường chỗ cho lưới thẻ */
+@media (max-height: 520px), (max-width: 380px) {
+  .sentence-bar {
+    position: static;
+  }
+}
+
+.sentence-placeholder {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: normal;
+  line-height: 1.35;
+}
+
+.sentence-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  border: 2.5px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-weight: 800;
+  font-size: var(--text-sm);
+  flex-shrink: 0;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.sentence-chip img {
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.sentence-chip__emoji {
+  font-size: 1.55rem;
+  line-height: 1;
+}
+
+.sentence-chip.is-speaking {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 4px rgba(223, 143, 72, 0.45);
+}
+
+.sentence-actions {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.sentence-actions .big-btn {
+  min-height: var(--touch-min);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+}
+
+/* === Thanh công cụ Chế độ Người đồng hành === */
+.companion-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--mod-aac-bg);
+  border: 2.5px solid var(--mod-aac-border);
+}
+
+.companion-toolbar__info {
+  font-weight: 800;
+  font-size: var(--text-sm);
+  color: var(--mod-aac-text);
+}
+
+.companion-toolbar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* === Hàng lọc nhóm màu pastel + nút quản lý thẻ === */
+.aac-toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.aac-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .aac-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    width: 100%;
+    padding-bottom: 4px;
+  }
+
+  .aac-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .aac-filter-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 0 var(--space-3);
+  }
+}
+
+.manage-cards-btn {
+  flex-shrink: 0;
+  font-size: var(--text-sm);
+}
+
+/* === Khu vực chính: chia đôi khi bật gương soi trên tablet/desktop === */
+.aac-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.aac-stage > * {
+  min-width: 0;
+}
+
+.aac-board-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.aac-stage.is-mirror-open .aac-mirror-panel {
+  order: -1;
+}
+
+.aac-mirror-panel {
+  min-width: 0;
+}
+
+.holistic-overlay-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transform: scaleX(-1);
+}
+
+/* === Khung phản hồi gương mặt, cảm xúc, môi & tay === */
+.holistic-feedback {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-soft);
+  border: 2px solid var(--border-subtle);
+}
+
+.holistic-feedback.has-detection {
+  border-color: var(--mod-aac-border);
+}
+
+.holistic-feedback__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.holistic-badge {
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--cat-family-bg);
+  color: var(--cat-family-text);
+  border: 1.5px solid var(--cat-family-border);
+}
+
+.holistic-badge--hand {
+  background: var(--cat-core-bg);
+  color: var(--cat-core-text);
+  border-color: var(--cat-core-border);
+}
+
+.emotion-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  min-width: 0;
+}
+
+.emotion-banner[data-emotion="happy"] {
+  background: var(--cat-needs-bg);
+  border-color: var(--cat-needs-border);
+  color: var(--cat-needs-text);
+}
+
+.emotion-banner[data-emotion="sad"],
+.emotion-banner[data-emotion="worried"] {
+  background: var(--cat-family-bg);
+  border-color: var(--cat-family-border);
+  color: var(--cat-family-text);
+}
+
+.emotion-banner[data-emotion="angry"] {
+  background: var(--cat-health-bg);
+  border-color: var(--cat-health-border);
+  color: var(--cat-health-text);
+}
+
+.emotion-banner[data-emotion="tired"] {
+  background: var(--cat-emotion-bg);
+  border-color: var(--cat-emotion-border);
+  color: var(--cat-emotion-text);
+}
+
+.emotion-banner[data-emotion="surprised"] {
+  background: var(--mod-pronounce-bg);
+  border-color: var(--mod-pronounce-border);
+  color: var(--mod-pronounce-text);
+}
+
+.emotion-banner__emoji {
+  font-size: 1.95rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.emotion-banner__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.emotion-banner__caption {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.emotion-banner__name {
+  font-size: var(--text-base);
+  font-weight: 900;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+}
+
+.emotion-banner__score {
+  font-size: var(--text-sm);
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.emotion-meter {
+  width: 100%;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+
+.emotion-meter__fill {
+  width: 0%;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--mod-aac-border), var(--mod-sign-border));
+  transition: width 160ms ease;
+}
+
+.suggest-card-btn {
+  width: 100%;
+  justify-content: center;
+  background: var(--cat-emotion-bg);
+  border-color: var(--cat-emotion-border);
+  color: var(--cat-emotion-text);
+}
+
+.holistic-feedback__hint {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+.holistic-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.holistic-metric-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-subtle);
+  text-align: center;
+  min-width: 0;
+}
+
+.holistic-metric-pill__label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.holistic-metric-pill__value {
+  font-size: 0.85rem;
+  font-weight: 900;
+  color: var(--text-primary);
+  overflow-wrap: break-word;
+}
+
+.holistic-privacy-note {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.aac-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch-min);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  border: 2.5px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.aac-filter-btn[aria-pressed="true"] {
+  border-color: var(--accent-primary);
+  background: var(--accent-primary-bg);
+  color: var(--accent-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.aac-filter-btn--cot-loi[aria-pressed="true"] {
+  background: var(--cat-core-bg);
+  border-color: var(--cat-core-border);
+  color: var(--cat-core-text);
+}
+
+.aac-filter-btn--nhu-cau[aria-pressed="true"] {
+  background: var(--cat-needs-bg);
+  border-color: var(--cat-needs-border);
+  color: var(--cat-needs-text);
+}
+
+.aac-filter-btn--cam-xuc[aria-pressed="true"] {
+  background: var(--cat-emotion-bg);
+  border-color: var(--cat-emotion-border);
+  color: var(--cat-emotion-text);
+}
+
+.aac-filter-btn--suc-khoe[aria-pressed="true"] {
+  background: var(--cat-health-bg);
+  border-color: var(--cat-health-border);
+  color: var(--cat-health-text);
+}
+
+.aac-filter-btn--nguoi-than[aria-pressed="true"] {
+  background: var(--cat-family-bg);
+  border-color: var(--cat-family-border);
+  color: var(--cat-family-text);
+}
+
+.aac-filter-btn--noi-chon[aria-pressed="true"] {
+  background: #e6f2fa;
+  border-color: #7ab0d4;
+  color: #174c6b;
+}
+
+/* === Lưới thẻ hình ảnh lớn: 2 cột (điện thoại), 3 cột (tablet), 4 cột (màn lớn) === */
+.aac-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+}
+
+.aac-card-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+.aac-card {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 146px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-xl);
+  border: 3px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: center;
+  overflow-wrap: break-word;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.aac-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.aac-card:active {
+  transform: scale(0.96);
+}
+
+.aac-card__media {
+  width: 82px;
+  height: 82px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.aac-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.aac-card__emoji {
+  font-size: clamp(2.8rem, 6vw, 3.6rem);
+  line-height: 1;
+}
+
+.aac-card__label {
+  font-size: var(--text-lg);
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.aac-card__badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.75);
+}
+
+/* Màu pastel theo 5 nhóm */
+.cat-cot-loi {
+  background: var(--cat-core-bg);
+  border-color: var(--cat-core-border);
+  color: var(--cat-core-text);
+}
+
+.cat-nhu-cau {
+  background: var(--cat-needs-bg);
+  border-color: var(--cat-needs-border);
+  color: var(--cat-needs-text);
+}
+
+.cat-cam-xuc {
+  background: var(--cat-emotion-bg);
+  border-color: var(--cat-emotion-border);
+  color: var(--cat-emotion-text);
+}
+
+.cat-suc-khoe {
+  background: var(--cat-health-bg);
+  border-color: var(--cat-health-border);
+  color: var(--cat-health-text);
+}
+
+.cat-nguoi-than {
+  background: var(--cat-family-bg);
+  border-color: var(--cat-family-border);
+  color: var(--cat-family-text);
+}
+
+.cat-noi-chon {
+  background: #e6f2fa;
+  border-color: #7ab0d4;
+  color: #174c6b;
+}
+
+/* Nút xóa thẻ tự thêm (chỉ hiện trong Chế độ Người đồng hành) */
+.aac-card-delete {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid #9e3225;
+  background: #fdebe8;
+  color: #7a261a;
+  font-size: 1.25rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.aac-card-delete:hover {
+  background: #f9d5ce;
+}
+
+/* Xem trước ảnh trong modal thêm thẻ */
+.preview-box {
+  width: 100%;
+  max-height: 200px;
+  border-radius: var(--radius-md);
+  border: 2px dashed var(--border-strong);
+  background: var(--bg-surface-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: var(--space-2);
+}
+
+.preview-box img {
+  max-height: 180px;
+  width: auto;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.aac-empty {
+  grid-column: 1 / -1;
+  padding: var(--space-8);
+  text-align: center;
+  border-radius: var(--radius-xl);
+  background: var(--bg-surface);
+  border: 2px dashed var(--border-strong);
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+
+/* Tablet: 3 cột (khi mở gương soi chia đôi gọn gàng) */
+@media (min-width: 768px) {
+  .aac-stage.is-mirror-open {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(290px, 0.9fr);
+    align-items: start;
+    gap: var(--space-4);
+  }
+
+  .aac-stage.is-mirror-open .aac-mirror-panel {
+    order: 0;
+    position: sticky;
+    top: calc(var(--topbar-height) + 12px + env(safe-area-inset-top, 0px));
+  }
+
+  .aac-stage.is-mirror-open .mirror-panel__header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .aac-stage.is-mirror-open .mirror-panel__btns {
+    width: 100%;
+  }
+
+  .aac-stage.is-mirror-open .mirror-panel__btns .big-btn {
+    flex: 1 1 auto;
+  }
+
+  .aac-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-4);
+  }
+
+  .aac-stage.is-mirror-open .aac-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .aac-card {
+    min-height: 170px;
+  }
+
+  .aac-card__media {
+    width: 96px;
+    height: 96px;
+  }
+}
+
+/* Màn lớn: 4 cột (3 cột khi mở gương soi) */
+@media (min-width: 1100px) {
+  .aac-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-4);
+  }
+
+  .aac-stage.is-mirror-open {
+    grid-template-columns: minmax(0, 1.45fr) minmax(340px, 0.9fr);
+  }
+
+  .aac-stage.is-mirror-open .aac-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 440px) {
+  .sentence-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sentence-actions .big-btn--primary {
+    grid-column: 1 / -1;
+  }
+
+  .holistic-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .holistic-metrics .holistic-metric-pill:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 420px) {
+  html[data-font-scale="xlarge"] .holistic-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .manage-cards-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 360px) {
+  .aac-card {
+    padding: var(--space-2);
+    min-height: 132px;
+  }
+
+  .aac-card__media {
+    width: 68px;
+    height: 68px;
+  }
+
+  .aac-card__label {
+    font-size: var(--text-base);
+    overflow-wrap: anywhere;
+  }
+}

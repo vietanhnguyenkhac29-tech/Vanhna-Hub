@@ -1,0 +1,46 @@
+appId: io.github.vietanhnguyenkhac29tech.vanhnahub
+productName: Vanhna Hub
+copyright: Copyright © 2026 Vanhna
+
+directories:
+  output: release-desktop
+  buildResources: public/icons
+
+files:
+  - dist/**/*
+  - desktop/**/*
+  - public/icons/icon-512.png
+  - package.json
+
+asar: true
+
+win:
+  icon: public/icons/icon-512.png
+  target:
+    - target: nsis
+      arch: [x64, arm64]
+    - target: portable
+      arch: [x64]
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  perMachine: false
+  shortcutName: Vanhna Hub
+
+mac:
+  icon: public/icons/icon-512.png
+  category: public.app-category.productivity
+  extendInfo:
+    NSCameraUsageDescription: Vanhna Hub cần quyền Camera cho gương soi khẩu hình và nhận diện bàn tay trong VANHMICO.
+    NSMicrophoneUsageDescription: Vanhna Hub cần quyền Micro để thu âm luyện phát âm trong VANHMICO.
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+
+linux:
+  icon: public/icons/icon-512.png
+  category: Utility
+  target:
+    - AppImage
+    - deb

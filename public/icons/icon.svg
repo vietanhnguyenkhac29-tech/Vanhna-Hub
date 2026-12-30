@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" fill="none">
+  <rect width="192" height="192" rx="44" fill="#f6f4ef"/>
+  <circle cx="96" cy="96" r="66" fill="#e3efeb"/>
+  <circle cx="96" cy="96" r="54" stroke="#2f6f62" stroke-width="10" stroke-linecap="round" stroke-dasharray="198 52 72 18"/>
+  <circle cx="96" cy="96" r="34" fill="#2f6f62" opacity="0.14"/>
+  <!-- Soft interlocking orbit nodes representing the Vanhna ecosystem -->
+  <circle cx="141" cy="67" r="11" fill="#2e6b8a"/>
+  <circle cx="64" cy="140" r="9.5" fill="#b07a2f"/>
+  <!-- Stylized calm 'V' leaf mark -->
+  <path d="M69 78L96 122L123 78" stroke="#2f6f62" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="96" cy="68" r="7" fill="#3c7a72"/>
+</svg>

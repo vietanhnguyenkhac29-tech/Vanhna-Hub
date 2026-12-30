@@ -1,0 +1,2975 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>
+      CleanBox v3.2.0 — Hộp Công Cụ Xử Lý Text &amp; File 100% Offline
+    </title>
+    <meta
+      name="description"
+      content="24 tiện ích xử lý văn bản, hình ảnh, PDF, QR/VietQR, JSON/CSV, mã hóa và file ZIP chạy 100% cục bộ trên trình duyệt — không quảng cáo, không cần CDN."
+    />
+    <meta name="theme-color" content="#0284C7" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="96x96"
+      href="./assets/favicon-96x96.png"
+    />
+    <link rel="shortcut icon" href="./favicon.ico" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="./assets/apple-touch-icon.png"
+    />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="stylesheet" href="./assets/styles.css" />
+    <script src="./vendor/jspdf.umd.min.js" defer></script>
+    <script src="./vendor/qrcode.min.js" defer></script>
+  </head>
+  <body>
+    <!-- ==================== HEADER ==================== -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="header-left">
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            class="icon-btn mobile-menu-btn"
+            aria-label="Mở menu công cụ"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <button
+            id="sidebar-collapse-btn"
+            type="button"
+            class="icon-btn collapse-btn"
+            title="Thu gọn / mở rộng menu"
+            aria-label="Thu gọn menu"
+          >
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <line x1="9" y1="3" x2="9" y2="21" />
+            </svg>
+          </button>
+          <button type="button" class="brand" data-tool="home">
+            <div class="brand-icon">
+              <img
+                src="./assets/favicon-96x96.png"
+                alt="CleanBox Logo"
+                width="36"
+                height="36"
+              />
+            </div>
+            <div class="brand-text">
+              <div class="brand-title">
+                CleanBox <span class="brand-ver">v3.2.0</span>
+              </div>
+              <div class="brand-sub"></div>
+            </div>
+          </button>
+        </div>
+
+        <div class="header-actions">
+          <div class="status-pills">
+            <span class="pill pill-success"
+              ><span class="dot"></span>100% Offline</span
+            >
+            <span class="pill pill-primary">Client-side • Zero Upload</span>
+          </div>
+          <button
+            id="cmd-trigger"
+            type="button"
+            class="search-trigger"
+            aria-label="Tìm công cụ nhanh"
+          >
+            <span style="display: inline-flex; align-items: center; gap: 6px">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <span class="search-trigger-label">Tìm công cụ...</span>
+            </span>
+            <span class="kbd">Ctrl K</span>
+          </button>
+          <button
+            id="theme-toggle"
+            type="button"
+            class="icon-btn"
+            title="Chuyển chế độ Sáng / Tối"
+            aria-label="Chuyển chế độ Sáng / Tối"
+          ></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== WORKSPACE ==================== -->
+    <div class="workspace">
+      <!-- Desktop Sidebar -->
+      <aside class="sidebar nice-scroll" aria-label="Danh mục công cụ">
+        <div class="sidebar-card">
+          <div class="sidebar-search-wrap">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              id="sidebar-search"
+              type="search"
+              class="sidebar-search"
+              placeholder="Lọc công cụ..."
+              aria-label="Lọc công cụ"
+            />
+          </div>
+          <nav id="sidebar-nav"></nav>
+        </div>
+
+        <div class="privacy-card">
+          <div class="privacy-card-title">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect width="18" height="11" x="3" y="11" rx="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            Riêng tư tuyệt đối
+          </div>
+          Mọi thao tác diễn ra ngay trong trình duyệt. Không tải file lên máy
+          chủ, không phụ thuộc CDN. Ghi chú chỉ lưu cục bộ trên máy của bạn và
+          có thể xóa bất kỳ lúc nào.
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-area">
+        <!-- 0. HOME BENTO OVERVIEW -->
+        <section id="panel-home" class="tool-panel plain-panel active">
+          <div class="hero-banner">
+            <div class="hero-content">
+              <span class="hero-eyebrow"
+                >✦ 100% Cục bộ • Zero CDN • Không quảng cáo</span
+              >
+              <h1 class="hero-title">CleanBox — Hộp công cụ sạch hằng ngày</h1>
+              <p class="hero-sub">
+                24 tiện ích xử lý văn bản, hình ảnh, PDF, QR/VietQR, JSON/CSV,
+                mã hóa và tệp ZIP — chạy mượt trên mọi màn hình, mở ngay cả khi
+                mất mạng.
+              </p>
+              <button type="button" class="hero-search-btn" data-open-cmd="1">
+                <span
+                  style="
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 8px;
+                    min-width: 0;
+                    overflow: hidden;
+                    white-space: nowrap;
+                    text-overflow: ellipsis;
+                  "
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#0284c7"
+                    stroke-width="2.2"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                  Tìm nhanh công cụ (VietQR, PDF, che mờ...)
+                </span>
+                <span class="kbd">Ctrl K</span>
+              </button>
+              <div class="hero-chips">
+                <span class="hero-chip">✓ Offline 100%</span>
+                <span class="hero-chip">✓ Dán ảnh Ctrl+V</span>
+                <span class="hero-chip">✓ Riêng tư tuyệt đối</span>
+              </div>
+            </div>
+            <div class="hero-visual">
+              <div class="hero-logo-ring">
+                <img
+                  src="./assets/icon-192.png"
+                  alt="CleanBox"
+                  width="102"
+                  height="102"
+                />
+              </div>
+              <span
+                style="font-size: 11px; font-weight: 700; opacity: 0.92"
+              >v3.2.0 • Aurora Edition</span>
+            </div>
+          </div>
+          <div
+            id="home-cat-tabs"
+            class="cat-tabs no-scrollbar"
+            role="tablist"
+            aria-label="Lọc nhóm công cụ"
+          >
+            <button type="button" class="cat-tab active" data-cat-filter="all">
+              Tất cả <span class="cat-tab-count">24</span>
+            </button>
+            <button type="button" class="cat-tab" data-cat-filter="text">
+              Văn bản <span class="cat-tab-count">8</span>
+            </button>
+            <button type="button" class="cat-tab" data-cat-filter="image">
+              Ảnh &amp; PDF <span class="cat-tab-count">9</span>
+            </button>
+            <button type="button" class="cat-tab" data-cat-filter="util">
+              Tiện ích <span class="cat-tab-count">7</span>
+            </button>
+          </div>
+          <div id="home-dynamic"></div>
+        </section>
+
+        <!-- ==================== NHÓM 1: VĂN BẢN ==================== -->
+        <!-- 1. Dọn rác văn bản -->
+        <section id="panel-text-cleaner" class="tool-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Dọn rác văn bản</h2>
+              <p class="panel-desc">
+                Gộp dòng PDF thông minh (giữ nguyên danh sách &amp; đoạn), xóa
+                ký tự ẩn zero-width, chuẩn hóa dấu nháy và khoảng trắng thừa.
+              </p>
+            </div>
+            <div class="panel-head-right">
+              <span id="cleaner-stats" class="pill pill-primary tabular-nums"
+                >0 từ • 0 ký tự • 0 dòng</span
+              >
+            </div>
+          </div>
+          <div class="toolbar">
+            <button type="button" class="btn btn-primary" data-clean="all">
+              Dọn toàn bộ nhanh
+            </button>
+            <button type="button" class="btn btn-soft" data-clean="pdf">
+              Gộp dòng PDF thông minh
+            </button>
+            <button type="button" class="btn btn-soft" data-clean="spaces">
+              Xóa khoảng trắng thừa
+            </button>
+            <button type="button" class="btn btn-soft" data-clean="invisible">
+              Xóa ký tự ẩn
+            </button>
+            <button type="button" class="btn btn-soft" data-clean="emptyLines">
+              Xóa dòng trống
+            </button>
+            <button type="button" class="btn btn-soft" data-clean="noAccents">
+              Bỏ dấu tiếng Việt
+            </button>
+            <button type="button" class="btn btn-sm" id="cleaner-sample">
+              Mẫu thử
+            </button>
+            <label class="check-label" style="margin-left: auto"
+              ><input id="cleaner-mono" type="checkbox" /> Monospace</label
+            >
+          </div>
+          <textarea
+            id="cleaner-input"
+            rows="11"
+            class="textarea"
+            placeholder="Dán văn bản cần làm sạch vào đây (Ctrl + V)..."
+          ></textarea>
+          <div class="chain-bar">
+            <span>Gửi sang:</span>
+            <button
+              type="button"
+              class="btn btn-sm"
+              data-clean-send="case-converter"
+            >
+              Chuyển kiểu chữ
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm"
+              data-clean-send="line-tools"
+            >
+              Lọc &amp; Sắp xếp dòng
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm"
+              data-clean-send="data-extractor"
+            >
+              Trích xuất dữ liệu
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm"
+              data-clean-send="qr-generator"
+            >
+              Tạo mã QR
+            </button>
+          </div>
+          <div class="panel-footer">
+            <div class="btn-group">
+              <button
+                type="button"
+                class="btn btn-danger-ghost"
+                id="cleaner-clear"
+              >
+                Xóa trắng
+              </button>
+              <button type="button" class="btn" id="cleaner-undo-btn" disabled>
+                ↶ Hoàn tác
+              </button>
+              <button type="button" class="btn" id="cleaner-redo-btn" disabled>
+                ↷ Làm lại
+              </button>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-soft" id="cleaner-download">
+                Tải .txt
+              </button>
+              <button type="button" class="btn btn-primary" id="cleaner-copy">
+                Sao chép kết quả
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Chuyển kiểu chữ -->
+        <section id="panel-case-converter" class="tool-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Chuyển kiểu chữ</h2>
+              <p class="panel-desc">
+                Hỗ trợ chuẩn Unicode tiếng Việt, kể cả sau dấu ngoặc, cùng các
+                kiểu đặt tên lập trình và URL Slug.
+              </p>
+            </div>
+            <div class="panel-head-right">
+              <span id="case-stats" class="pill pill-primary tabular-nums"
+                >0 từ • 0 ký tự</span
+              >
+            </div>
+          </div>
+          <div class="toolbar">
+            <button type="button" class="btn btn-primary" data-case="upper">
+              IN HOA
+            </button>
+            <button type="button" class="btn btn-soft" data-case="lower">
+              in thường
+            </button>
+            <button type="button" class="btn btn-soft" data-case="title">
+              Viết Hoa Đầu Từ
+            </button>
+            <button type="button" class="btn btn-soft" data-case="sentence">
+              Sentence case
+            </button>
+            <button
+              type="button"
+              class="btn btn-soft font-mono"
+              data-case="camel"
+            >
+              camelCase
+            </button>
+            <button
+              type="button"
+              class="btn btn-soft font-mono"
+              data-case="pascal"
+            >
+              PascalCase
+            </button>
+            <button
+              type="button"
+              class="btn btn-soft font-mono"
+              data-case="snake"
+            >
+              snake_case
+            </button>
+            <button
+              type="button"
+              class="btn btn-soft font-mono"
+              data-case="kebab"
+            >
+              url-slug
+            </button>
+            <button
+              type="button"
+              class="btn btn-soft font-mono"
+              data-case="constant"
+            >
+              CONSTANT_CASE
+            </button>
+            <button type="button" class="btn btn-sm" id="case-sample">
+              Mẫu thử
+            </button>
+          </div>
+          <textarea
+            id="case-input"
+            rows="10"
+            class="textarea"
+            placeholder="Nhập hoặc dán đoạn văn bản..."
+          ></textarea>
+          <div class="panel-footer">
+            <div class="btn-group">
+              <button
+                type="button"
+                class="btn btn-danger-ghost"
+                id="case-clear"
+              >
+                Xóa trắng
+              </button>
+              <button type="button" class="btn" id="case-undo-btn" disabled>
+                ↶ Hoàn tác
+              </button>
+              <button type="button" class="btn" id="case-redo-btn" disabled>
+                ↷ Làm lại
+              </button>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-soft" id="case-download">
+                Tải .txt
+              </button>
+              <button type="button" class="btn btn-primary" id="case-copy">
+                Sao chép
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Ghi chú nhanh đa tab -->
+        <section id="panel-quick-note" class="tool-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Ghi chú nhanh (.txt / .md)</h2>
+              <p class="panel-desc">
+                Hỗ trợ nhiều ghi chú song song, tìm kiếm nhanh, tự lưu cục bộ và
+                có thể hoàn tác khi xóa nhầm.
+              </p>
+            </div>
+            <div class="panel-head-right">
+              <span id="note-stats" class="pill tabular-nums"
+                >0 từ • 0 ký tự</span
+              >
+              <span id="note-save-status" class="pill pill-success"
+                ><span class="dot"></span>Đã lưu tự động</span
+              >
+            </div>
+          </div>
+          <div class="notes-layout">
+            <div class="box" style="padding: 10px">
+              <div class="flex-row mb-2">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-primary"
+                  id="note-new"
+                  style="flex: 1"
+                >
+                  + Ghi chú mới
+                </button>
+              </div>
+              <input
+                id="note-search"
+                type="search"
+                class="input input-sm mb-2"
+                placeholder="Tìm ghi chú..."
+              />
+              <div id="note-list" class="note-list nice-scroll"></div>
+            </div>
+            <div>
+              <input
+                id="note-filename"
+                type="text"
+                class="input font-mono mb-2"
+                placeholder="Tên file khi tải về..."
+              />
+              <textarea
+                id="note-input"
+                rows="12"
+                class="textarea"
+                placeholder="Bắt đầu gõ ghi chú... tự động lưu ngay trên trình duyệt."
+              ></textarea>
+            </div>
+          </div>
+          <div class="panel-footer">
+            <button type="button" class="btn btn-danger-ghost" id="note-delete">
+              Xóa ghi chú này
+            </button>
+            <div class="btn-group">
+              <button type="button" class="btn btn-soft" id="note-copy">
+                Sao chép
+              </button>
+              <button type="button" class="btn btn-soft" id="note-download-md">
+                Tải .md
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary"
+                id="note-download-txt"
+              >
+                Tải .txt
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Tìm & Thay thế -->
+        <section id="panel-find-replace" class="tool-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Tìm &amp; Thay thế</h2>
+              <p class="panel-desc">
+                Tìm từng vị trí, thay thế từng kết quả hoặc thay thế tất cả, kèm
+                tô sáng vị trí khớp ngay bên dưới.
+              </p>
+            </div>
+            <div class="panel-head-right">
+              <span id="fr-match-badge" class="pill pill-primary tabular-nums"
+                >0 kết quả khớp</span
+              >
+            </div>
+          </div>
+          <div class="grid-2 mb-3">
+            <input
+              id="fr-find"
+              type="text"
+              class="input"
+              placeholder="Nội dung cần tìm..."
+            />
+            <input
+              id="fr-replace"
+              type="text"
+              class="input"
+              placeholder="Thay thế bằng..."
+            />
+          </div>
+          <div class="toolbar">
+            <label class="check-label"
+              ><input id="fr-case" type="checkbox" /> Phân biệt
+              HOA/thường</label
+            >
+            <label class="check-label"
+              ><input id="fr-regex" type="checkbox" /> Dùng Regex</label
+            >
+            <div class="btn-group" style="margin-left: auto">
+              <button type="button" class="btn" id="fr-next">Tìm tiếp</button>
+              <button type="button" class="btn btn-soft" id="fr-replace-one">
+                Thay 1 cái
+              </button>
+              <button type="button" class="btn btn-primary" id="fr-replace-all">
+                Thay thế tất cả
+              </button>
+            </div>
+          </div>
+          <textarea
+            id="fr-input"
+            rows="9"
+            class="textarea"
+            placeholder="Dán văn bản gốc vào đây..."
+          ></textarea>
+          <div id="fr-preview" class="fr-preview hidden nice-scroll"></div>
+          <div class="panel-footer">
+            <div class="btn-group">
+              <button type="button" class="btn btn-danger-ghost" id="fr-clear">
+                Xóa trắng
+              </button>
+              <button type="button" class="btn" id="fr-undo-btn" disabled>
+                ↶ Hoàn tác
+              </button>
+              <button type="button" class="btn" id="fr-redo-btn" disabled>
+                ↷ Làm lại
+              </button>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-soft" id="fr-download">
+                Tải .txt
+              </button>
+              <button type="button" class="btn btn-primary" id="fr-copy">
+                Sao chép
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Lọc & Sắp xếp dòng -->
+        <section id="panel-line-tools" class="tool-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Lọc &amp; Sắp xếp dòng</h2>
+              <p class="panel-desc">
+                Loại bỏ dòng trùng, sắp xếp tiếng Việt chuẩn, sắp xếp theo độ
+                dài, xáo trộn và thêm tiền tố/hậu tố.
+              </p>
+            </div>
+            <div class="panel-head-right">
+              <span id="line-stats" class="pill pill-primary tabular-nums"
+                >0 dòng</span
+              >
+            </div>
+          </div>
+          <div class="toolbar">
+            <button type="button" class="btn btn-primary" data-line="dedupe">
+              Xóa trùng lặp
+            </button>
+            <button type="button" class="btn btn-soft" data-line="sortAsc">
+              A → Z
+            </button>
+            <button type="button" class="btn btn-soft" data-line="sortDesc">
+              Z → A
+            </button>
+            <button type="button" class="btn btn-soft" data-line="sortLen">
+              Theo độ dài
+            </button>
+            <button type="button" class="btn btn-soft" data-line="number">
+              Đánh số
+            </button>
+            <button type="button" class="btn btn-soft" data-line="reverse">
+              Đảo ngược
+            </button>
+            <button type="button" class="btn btn-soft" data-line="shuffle">
+              Ngẫu nhiên
+            </button>
+            <button type="button" class="btn btn-soft" data-line="trimEmpty">
+              Bỏ dòng trống
+            </button>
+            <button type="button" class="btn btn-soft" data-line="trimEach">
+              Trim từng dòng
+            </button>
+            <button type="button" class="btn btn-sm" id="line-sample">
+              Mẫu thử
+            </button>
+          </div>
+          <div class="flex-row mb-3">
+            <label class="check-label"
+              ><input id="line-ignore-case" type="checkbox" checked /> Lọc trùng
+              không phân biệt HOA/thường</label
+            >
+            <input
+              id="line-prefix"
+              type="text"
+              class="input input-sm"
+              style="width: 130px"
+              placeholder="Tiền tố (vd: - )"
+            />
+            <input
+              id="line-suffix"
+              type="text"
+              class="input input-sm"
+              style="width: 130px"
+              placeholder="Hậu tố (vd: ;)"
+            />
+            <button type="button" class="btn btn-sm" data-line="affix">
+              Áp dụng tiền/hậu tố
+            </button>
+          </div>
+          <textarea
+            id="line-input"
+            rows="10"
+            class="textarea font-mono"
+            placeholder="Mỗi mục trên một dòng..."
+          ></textarea>
+          <div class="panel-footer">
+            <div class="btn-group">
+              <button
+                type="button"
+                class="btn btn-danger-ghost"
+                id="line-clear"
+              >
+                Xóa trắng
+              </button>
+              <button type="button" class="btn" id="line-undo-btn" disabled>
+                ↶ Hoàn tác
+              </button>
+              <button type="button" class="btn" id="line-redo-btn" disabled>
+                ↷ Làm lại
+              </button>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-soft" id="line-download">
+                Tải .txt
+              </button>
+              <button type="button" class="btn btn-primary" id="line-copy">
+                Sao chép
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. So sánh văn bản (Diff) -->
+        <section id="panel-text-diff" class="tool-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">So sánh văn bản (Diff)</h2>
+              <p class="panel-desc">
+                Đối chiếu 1 cột hoặc 2 cột song song (Side-by-Side), tự động tô
+                màu chính xác từng từ bị sửa đổi.
+              </p>
+            </div>
+            <div class="panel-head-right">
+              <span id="diff-stats" class="pill pill-primary tabular-nums"
+                >Chưa so sánh</span
+              >
+            </div>
+          </div>
+          <div class="grid-2 mb-3">
+            <div>
+              <label for="diff-old" class="field-label">Văn bản gốc (Cũ)</label>
+              <textarea
+                id="diff-old"
+                rows="8"
+                class="textarea font-mono"
+                placeholder="Dán văn bản cũ..."
+              ></textarea>
+            </div>
+            <div>
+              <label for="diff-new" class="field-label"
+                >Văn bản mới (Đã sửa)</label
+              >
+              <textarea
+                id="diff-new"
+                rows="8"
+                class="textarea font-mono"
+                placeholder="Dán văn bản mới..."
+              ></textarea>
+            </div>
+          </div>
+          <div class="toolbar">
+            <label class="check-label"
+              ><input id="diff-ignore-ws" type="checkbox" /> Bỏ qua khoảng trắng
+              đầu/cuối</label
+            >
+            <label class="check-label"
+              ><input id="diff-ignore-case" type="checkbox" /> Bỏ qua
+              HOA/thường</label
+            >
+            <select
+              id="diff-view-mode"
+              class="select select-sm w-auto"
+              style="margin-left: auto"
+            >
+              <option value="unified">Chế độ gộp (Unified)</option>
+              <option value="sbs">Chế độ 2 cột (Side-by-Side)</option>
+            </select>
+            <button type="button" class="btn btn-sm" id="diff-sample">
+              Mẫu thử
+            </button>
+            <button type="button" class="btn btn-sm" id="diff-swap">
+              ⇄ Đảo Cũ/Mới
+            </button>
+            <button
+              type="button"
+              class="btn btn-danger-ghost btn-sm"
+              id="diff-clear"
+            >
+              Xóa
+            </button>
+            <button type="button" class="btn btn-primary" id="diff-run">
+              So sánh ngay
+            </button>
+          </div>
+          <div id="diff-output" class="diff-box hidden nice-scroll"></div>
+        </section>
+
+        <!-- 7. Trích xuất dữ liệu (MỚI) -->
+        <section id="panel-data-extractor" class="tool-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">
+                Trích xuất dữ liệu <span class="tool-card-badge">Mới</span>
+              </h2>
+              <p class="panel-desc">
+                Tự động rút nhanh Email, Số điện thoại Việt Nam, đường dẫn URL,
+                Hashtag hoặc số liệu từ đoạn văn bản dài.
+              </p>
+            </div>
+            <div class="panel-head-right">
+              <span id="ext-stats" class="pill pill-primary tabular-nums"
+                >0 kết quả</span
+              >
+            </div>
+          </div>
+          <div class="toolbar">
+            <button type="button" class="btn btn-primary" data-extract="email">
+              Lấy Email
+            </button>
+            <button type="button" class="btn btn-soft" data-extract="phone">
+              Lấy SĐT VN
+            </button>
+            <button type="button" class="btn btn-soft" data-extract="url">
+              Lấy URL
+            </button>
+            <button type="button" class="btn btn-soft" data-extract="hashtag">
+              Lấy Hashtag
+            </button>
+            <button type="button" class="btn btn-soft" data-extract="number">
+              Lấy Số/Tiền
+            </button>
+            <button type="button" class="btn btn-sm" id="ext-sample">
+              Mẫu thử
+            </button>
+            <label class="check-label" style="margin-left: auto"
+              ><input id="ext-dedupe" type="checkbox" checked /> Tự lọc
+              trùng</label
+            >
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="ext-input" class="field-label">Văn bản nguồn</label>
+              <textarea
+                id="ext-input"
+                rows="10"
+                class="textarea"
+                placeholder="Dán email, tin nhắn, hợp đồng hoặc HTML vào đây..."
+              ></textarea>
+            </div>
+            <div>
+              <label for="ext-output" class="field-label"
+                >Danh sách kết quả</label
+              >
+              <textarea
+                id="ext-output"
+                rows="10"
+                class="textarea font-mono"
+                readonly
+                placeholder="Kết quả sẽ hiện tại đây..."
+              ></textarea>
+            </div>
+          </div>
+          <div class="panel-footer">
+            <button type="button" class="btn btn-danger-ghost" id="ext-clear">
+              Xóa trắng
+            </button>
+            <div class="btn-group">
+              <button type="button" class="btn btn-soft" id="ext-download-csv">
+                Tải .csv
+              </button>
+              <button type="button" class="btn btn-soft" id="ext-download-txt">
+                Tải .txt
+              </button>
+              <button type="button" class="btn btn-primary" id="ext-copy">
+                Sao chép kết quả
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Tạo mật khẩu mạnh (MỚI) -->
+        <section id="panel-password-gen" class="tool-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">
+                Tạo mật khẩu mạnh <span class="tool-card-badge">Mới</span>
+              </h2>
+              <p class="panel-desc">
+                Sinh mật khẩu bằng <code>crypto.getRandomValues</code> chuẩn mật
+                mã học ngay trên trình duyệt, không lưu lại lịch sử.
+              </p>
+            </div>
+            <div class="panel-head-right">
+              <span id="pw-strength" class="pill pill-success">Mạnh</span>
+            </div>
+          </div>
+          <div class="grid-3 mb-3">
+            <div class="box">
+              <label for="pw-mode" class="field-label">Chế độ tạo</label>
+              <select id="pw-mode" class="select">
+                <option value="random">Ký tự ngẫu nhiên</option>
+                <option value="passphrase">Passphrase dễ nhớ (từ-từ-số)</option>
+              </select>
+            </div>
+            <div class="box">
+              <div class="flex-between mb-2">
+                <label for="pw-length" class="field-label" style="margin: 0"
+                  >Độ dài</label
+                >
+                <span
+                  id="pw-length-val"
+                  class="font-mono text-xs"
+                  style="font-weight: 700"
+                  >18 ký tự</span
+                >
+              </div>
+              <input id="pw-length" type="range" min="6" max="64" value="18" />
+            </div>
+            <div class="box">
+              <label for="pw-qty" class="field-label">Số lượng (1–20)</label>
+              <input
+                id="pw-qty"
+                type="number"
+                min="1"
+                max="20"
+                value="3"
+                class="input font-mono"
+              />
+            </div>
+          </div>
+          <div id="pw-char-opts" class="toolbar">
+            <label class="check-label"
+              ><input id="pw-upper" type="checkbox" checked /> A–Z</label
+            >
+            <label class="check-label"
+              ><input id="pw-lower" type="checkbox" checked /> a–z</label
+            >
+            <label class="check-label"
+              ><input id="pw-num" type="checkbox" checked /> 0–9</label
+            >
+            <label class="check-label"
+              ><input id="pw-sym" type="checkbox" checked /> !@#$%^&amp;*</label
+            >
+            <label class="check-label"
+              ><input id="pw-no-amb" type="checkbox" /> Bỏ ký tự dễ nhầm
+              (0/O/l/I/1)</label
+            >
+          </div>
+          <div class="pw-meter mb-3">
+            <div id="pw-meter-fill" class="pw-meter-fill"></div>
+          </div>
+          <textarea
+            id="pw-output"
+            rows="6"
+            class="textarea font-mono"
+            readonly
+          ></textarea>
+          <div class="panel-footer">
+            <button type="button" class="btn btn-primary" id="pw-gen">
+              ↻ Tạo mật khẩu mới
+            </button>
+            <div class="btn-group">
+              <button type="button" class="btn btn-soft" id="pw-copy-all">
+                Sao chép tất cả
+              </button>
+              <button type="button" class="btn btn-emerald" id="pw-copy">
+                Sao chép dòng đầu
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== NHÓM 2: ẢNH & FILE ==================== -->
+        <!-- 9. Nén & Đổi đuôi ảnh -->
+        <section id="panel-image-compress" class="tool-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Nén &amp; Đổi đuôi ảnh</h2>
+              <p class="panel-desc">
+                Kéo thả nhiều ảnh hoặc dán bằng Ctrl+V. Hỗ trợ xem trước
+                Before/After trực quan và tải tất cả dạng .zip offline.
+              </p>
+            </div>
+          </div>
+          <div class="grid-2 mb-3">
+            <div class="box">
+              <div class="flex-between mb-2">
+                <label
+                  for="compress-quality"
+                  class="field-label"
+                  style="margin: 0"
+                  >Chất lượng nén</label
+                >
+                <span
+                  id="compress-quality-val"
+                  class="font-mono text-xs"
+                  style="font-weight: 800; color: var(--primary-text)"
+                  >80%</span
+                >
+              </div>
+              <input
+                id="compress-quality"
+                type="range"
+                min="30"
+                max="100"
+                value="80"
+              />
+              <div
+                id="compress-png-note"
+                class="text-xs text-warning mt-2 hidden"
+              >
+                Lưu ý: PNG là định dạng nén không mất dữ liệu nên thanh chất
+                lượng không áp dụng. Hãy chọn WebP hoặc JPG để giảm dung lượng
+                mạnh.
+              </div>
+            </div>
+            <div class="box">
+              <label for="compress-format" class="field-label"
+                >Định dạng xuất</label
+              >
+              <select id="compress-format" class="select">
+                <option value="image/webp">WebP (Nhẹ nhất, khuyên dùng)</option>
+                <option value="image/jpeg">JPG (Tương thích phổ biến)</option>
+                <option value="image/png">PNG (Giữ nền trong suốt)</option>
+              </select>
+            </div>
+          </div>
+          <div
+            id="compress-dropzone"
+            class="dropzone"
+            tabindex="0"
+            role="button"
+            aria-label="Chọn hoặc kéo thả ảnh để nén"
+          >
+            <input
+              id="compress-file-input"
+              type="file"
+              accept="image/*"
+              multiple
+              class="hidden"
+            />
+            <div class="dropzone-icon">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" x2="12" y1="3" y2="15" />
+              </svg>
+            </div>
+            <p class="dropzone-title">
+              Chạm để chọn ảnh hoặc kéo thả vào bất kỳ đâu trên trang
+            </p>
+            <p class="dropzone-sub">
+              Hỗ trợ chọn nhiều ảnh cùng lúc hoặc dán nhanh bằng Ctrl + V
+            </p>
+          </div>
+          <div id="compress-progress-wrap" class="progress-wrap hidden">
+            <div id="compress-progress-bar" class="progress-bar"></div>
+          </div>
+
+          <div
+            id="compress-compare-card"
+            class="box mt-3 hidden"
+            style="text-align: center"
+          >
+            <div
+              id="compress-compare-title"
+              class="text-xs text-muted mb-2"
+              style="font-weight: 700"
+            ></div>
+            <div id="compress-compare-stage"></div>
+          </div>
+
+          <div id="compress-actions" class="flex-between mt-4 hidden">
+            <span id="compress-count" class="pill pill-primary tabular-nums"
+              >0 ảnh</span
+            >
+            <div class="btn-group">
+              <button type="button" class="btn btn-teal" id="compress-zip">
+                Tải tất cả (.zip)
+              </button>
+              <button type="button" class="btn btn-soft" id="compress-reapply">
+                Áp dụng cài đặt mới
+              </button>
+              <button
+                type="button"
+                class="btn btn-danger-ghost"
+                id="compress-clear"
+              >
+                Xóa tất cả
+              </button>
+            </div>
+          </div>
+          <div id="compress-list" class="item-list"></div>
+        </section>
+
+        <!-- 10. Đổi kích thước ảnh -->
+        <section id="panel-image-resize" class="tool-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Đổi kích thước ảnh</h2>
+              <p class="panel-desc">
+                Thu phóng ảnh theo pixel hoặc chọn preset nhanh (50%, 75%, Full
+                HD, ảnh vuông, OG banner). Hỗ trợ Ctrl+V.
+              </p>
+            </div>
+          </div>
+          <div
+            id="resize-dropzone"
+            class="dropzone"
+            tabindex="0"
+            role="button"
+            aria-label="Chọn ảnh để đổi kích thước"
+          >
+            <input
+              id="resize-file-input"
+              type="file"
+              accept="image/*"
+              class="hidden"
+            />
+            <p class="dropzone-title">Chọn 1 ảnh, kéo thả hoặc bấm Ctrl + V</p>
+            <p id="resize-original-info" class="dropzone-sub">
+              Chưa có ảnh nào được chọn
+            </p>
+          </div>
+          <div id="resize-controls" class="hidden mt-4">
+            <div class="toolbar">
+              <span class="text-xs text-muted" style="font-weight: 700"
+                >Preset nhanh:</span
+              >
+              <button type="button" class="btn btn-sm" data-resize-preset="50%">
+                50%
+              </button>
+              <button type="button" class="btn btn-sm" data-resize-preset="75%">
+                75%
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm"
+                data-resize-preset="100%"
+              >
+                Gốc
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm"
+                data-resize-preset="1920x1080"
+              >
+                1920×1080
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm"
+                data-resize-preset="1280x720"
+              >
+                1280×720
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm"
+                data-resize-preset="1080x1080"
+              >
+                1080×1080
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm"
+                data-resize-preset="1200x630"
+              >
+                1200×630 (OG)
+              </button>
+            </div>
+            <div class="grid-3 mb-3">
+              <div>
+                <label for="resize-width" class="field-label">Rộng (px)</label
+                ><input
+                  id="resize-width"
+                  type="number"
+                  min="1"
+                  class="input font-mono"
+                />
+              </div>
+              <div>
+                <label for="resize-height" class="field-label">Cao (px)</label
+                ><input
+                  id="resize-height"
+                  type="number"
+                  min="1"
+                  class="input font-mono"
+                />
+              </div>
+              <div style="display: flex; align-items: end">
+                <label
+                  class="check-label box"
+                  style="width: 100%; padding: 9px 12px"
+                  ><input id="resize-lock-ratio" type="checkbox" checked /> Khóa
+                  tỷ lệ gốc</label
+                >
+              </div>
+            </div>
+            <div class="canvas-stage mb-3">
+              <img id="resize-preview" alt="Xem trước" />
+            </div>
+            <div class="flex-between">
+              <select id="resize-format" class="select w-auto">
+                <option value="image/png">Xuất PNG</option>
+                <option value="image/jpeg">Xuất JPG</option>
+                <option value="image/webp">Xuất WebP</option>
+              </select>
+              <button
+                type="button"
+                class="btn btn-teal btn-lg"
+                id="resize-export"
+              >
+                Xuất &amp; Lưu ảnh
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 11. Gộp ảnh thành PDF -->
+        <section id="panel-image-to-pdf" class="tool-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Gộp ảnh thành PDF</h2>
+              <p class="panel-desc">
+                Kéo thả để sắp xếp thứ tự trang, xoay trang bị ngược, tùy chọn
+                khổ giấy, lề và chất lượng nén PDF.
+              </p>
+            </div>
+            <div class="panel-head-right">
+              <select id="pdf-page-mode" class="select select-sm w-auto">
+                <option value="a4">Khổ A4 (Canh giữa)</option>
+                <option value="fit">Vừa khít kích thước ảnh</option>
+              </select>
+              <select id="pdf-quality" class="select select-sm w-auto">
+                <option value="balanced" selected>
+                  Cân bằng (đẹp &amp; nhẹ)
+                </option>
+                <option value="light">Nhẹ nhất (gửi nhanh)</option>
+                <option value="high">Cao (chất lượng in)</option>
+              </select>
+            </div>
+          </div>
+          <div
+            id="pdf-dropzone"
+            class="dropzone"
+            tabindex="0"
+            role="button"
+            aria-label="Chọn ảnh để gộp PDF"
+          >
+            <input
+              id="pdf-file-input"
+              type="file"
+              accept="image/*"
+              multiple
+              class="hidden"
+            />
+            <p class="dropzone-title">
+              Chạm để thêm ảnh, kéo thả hoặc bấm Ctrl + V
+            </p>
+            <p class="dropzone-sub">
+              Sau khi thêm, kéo từng dòng để đổi thứ tự trang PDF
+            </p>
+          </div>
+          <div id="pdf-list" class="item-list"></div>
+          <div id="pdf-actions" class="panel-footer hidden">
+            <div class="btn-group">
+              <button type="button" class="btn btn-danger-ghost" id="pdf-clear">
+                Xóa danh sách
+              </button>
+              <input
+                id="pdf-filename"
+                type="text"
+                value="cleanbox-merged"
+                class="input input-sm font-mono"
+                style="width: 170px"
+                placeholder="Tên file PDF"
+              />
+              <select
+                id="pdf-margin"
+                class="select select-sm w-auto"
+                title="Lề trang A4"
+              >
+                <option value="0">Không lề (0mm)</option>
+                <option value="10" selected>Lề vừa (10mm)</option>
+                <option value="18">Lề rộng (18mm)</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-teal btn-lg" id="pdf-export">
+              Xuất file PDF
+            </button>
+          </div>
+        </section>
+
+        <!-- 12. Cắt & Xoay ảnh -->
+        <section id="panel-image-crop" class="tool-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Cắt &amp; Xoay ảnh</h2>
+              <p class="panel-desc">
+                8 tay nắm kéo thả từng góc/cạnh, xoay góc tự do (-180° → +180°),
+                preset ảnh thẻ 3×4/4×6 và tùy chọn kích thước xuất.
+              </p>
+            </div>
+          </div>
+          <div
+            id="crop-dropzone"
+            class="dropzone"
+            tabindex="0"
+            role="button"
+            aria-label="Chọn ảnh để cắt xoay"
+          >
+            <input
+              id="crop-file-input"
+              type="file"
+              accept="image/*"
+              class="hidden"
+            />
+            <p class="dropzone-title">Chọn 1 ảnh, kéo thả hoặc bấm Ctrl + V</p>
+            <p id="crop-info" class="dropzone-sub">Chưa có ảnh nào được chọn</p>
+          </div>
+          <div id="crop-workspace" class="hidden mt-4">
+            <div class="toolbar">
+              <button type="button" class="btn btn-sm" data-crop-op="rotL">
+                ↺ -90°
+              </button>
+              <button type="button" class="btn btn-sm" data-crop-op="rotR">
+                ↻ +90°
+              </button>
+              <button type="button" class="btn btn-sm" data-crop-op="flipH">
+                ⇄ Lật ngang
+              </button>
+              <button type="button" class="btn btn-sm" data-crop-op="flipV">
+                ⇅ Lật dọc
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-danger-ghost"
+                data-crop-op="reset"
+              >
+                Đặt lại
+              </button>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  margin-left: auto;
+                  min-width: 200px;
+                "
+              >
+                <span class="text-xs text-muted">Xoay góc:</span>
+                <input
+                  id="crop-angle"
+                  type="range"
+                  min="-180"
+                  max="180"
+                  value="0"
+                />
+                <span
+                  id="crop-angle-val"
+                  class="font-mono text-xs"
+                  style="min-width: 36px"
+                  >0°</span
+                >
+              </div>
+            </div>
+            <div class="toolbar">
+              <span class="text-xs text-muted" style="font-weight: 700"
+                >Tỷ lệ:</span
+              >
+              <button
+                type="button"
+                class="btn btn-sm crop-aspect-btn btn-active"
+                data-aspect="0"
+              >
+                Tự do
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm crop-aspect-btn"
+                data-aspect="1"
+              >
+                1:1 (Avatar)
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm crop-aspect-btn"
+                data-aspect="0.75"
+              >
+                3:4 (Ảnh thẻ)
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm crop-aspect-btn"
+                data-aspect="0.667"
+              >
+                4:6 (Ảnh thẻ)
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm crop-aspect-btn"
+                data-aspect="1.333"
+              >
+                4:3
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm crop-aspect-btn"
+                data-aspect="1.778"
+              >
+                16:9 (YouTube)
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm crop-aspect-btn"
+                data-aspect="0.5625"
+              >
+                9:16 (Story)
+              </button>
+            </div>
+            <div class="canvas-stage">
+              <canvas
+                id="crop-canvas"
+                style="cursor: crosshair; touch-action: none"
+              ></canvas>
+            </div>
+            <div class="panel-footer">
+              <span id="crop-rect-info" class="font-mono text-xs text-muted"
+                >Vùng cắt: 0 × 0 px</span
+              >
+              <div class="btn-group">
+                <input
+                  id="crop-out-w"
+                  type="number"
+                  class="input input-sm font-mono"
+                  style="width: 90px"
+                  placeholder="Rộng (px)"
+                  title="Để trống để giữ kích thước vùng cắt"
+                />
+                <input
+                  id="crop-out-h"
+                  type="number"
+                  class="input input-sm font-mono"
+                  style="width: 90px"
+                  placeholder="Cao (px)"
+                  title="Để trống để giữ kích thước vùng cắt"
+                />
+                <select id="crop-format" class="select select-sm w-auto">
+                  <option value="image/png">PNG</option>
+                  <option value="image/jpeg">JPG</option>
+                  <option value="image/webp">WebP</option>
+                </select>
+                <button type="button" class="btn btn-teal" id="crop-export">
+                  Xuất ảnh đã cắt
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 13. Đóng dấu ảnh (Watermark) -->
+        <section id="panel-image-watermark" class="tool-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Đóng dấu ảnh (Watermark)</h2>
+              <p class="panel-desc">
+                Chèn chữ hoặc logo bản quyền với xoay góc, khoảng cách lặp và
+                render mượt không giật trên ảnh độ phân giải cao.
+              </p>
+            </div>
+          </div>
+          <div
+            id="wm-dropzone"
+            class="dropzone"
+            tabindex="0"
+            role="button"
+            aria-label="Chọn ảnh để đóng dấu"
+          >
+            <input
+              id="wm-file-input"
+              type="file"
+              accept="image/*"
+              class="hidden"
+            />
+            <p class="dropzone-title">
+              Chọn ảnh gốc, kéo thả hoặc bấm Ctrl + V
+            </p>
+            <p id="wm-info" class="dropzone-sub">Chưa có ảnh nào được chọn</p>
+          </div>
+          <div id="wm-workspace" class="hidden mt-4">
+            <div class="grid-4 mb-3">
+              <div>
+                <label for="wm-mode" class="field-label">Loại dấu</label
+                ><select id="wm-mode" class="select select-sm">
+                  <option value="text">Chữ (Text)</option>
+                  <option value="logo">Logo (Ảnh)</option>
+                </select>
+              </div>
+              <div>
+                <label for="wm-position" class="field-label">Vị trí</label
+                ><select id="wm-position" class="select select-sm">
+                  <option value="bottom-right">Dưới phải</option>
+                  <option value="bottom-left">Dưới trái</option>
+                  <option value="top-right">Trên phải</option>
+                  <option value="top-left">Trên trái</option>
+                  <option value="center">Chính giữa</option>
+                  <option value="tile">Lặp chéo toàn ảnh</option>
+                </select>
+              </div>
+              <div>
+                <div class="flex-between">
+                  <label for="wm-opacity" class="field-label">Độ mờ</label
+                  ><span id="wm-opacity-val" class="font-mono text-xs"
+                    >50%</span
+                  >
+                </div>
+                <input
+                  id="wm-opacity"
+                  type="range"
+                  min="10"
+                  max="100"
+                  value="50"
+                />
+              </div>
+              <div>
+                <div class="flex-between">
+                  <label for="wm-size" class="field-label">Cỡ chữ / logo</label
+                  ><span id="wm-size-val" class="font-mono text-xs">36</span>
+                </div>
+                <input
+                  id="wm-size"
+                  type="range"
+                  min="12"
+                  max="120"
+                  value="36"
+                />
+              </div>
+            </div>
+            <div class="grid-3 mb-3">
+              <div>
+                <div class="flex-between">
+                  <label for="wm-angle" class="field-label">Góc xoay</label
+                  ><span id="wm-angle-val" class="font-mono text-xs">-30°</span>
+                </div>
+                <input
+                  id="wm-angle"
+                  type="range"
+                  min="-90"
+                  max="90"
+                  value="-30"
+                />
+              </div>
+              <div>
+                <label for="wm-gap" class="field-label">Khoảng cách lặp</label
+                ><input
+                  id="wm-gap"
+                  type="range"
+                  min="1.2"
+                  max="4"
+                  step="0.2"
+                  value="1.8"
+                />
+              </div>
+              <div id="wm-text-color-wrap">
+                <label for="wm-color" class="field-label">Màu chữ</label
+                ><input
+                  id="wm-color"
+                  type="color"
+                  value="#FFFFFF"
+                  class="color-input"
+                />
+              </div>
+            </div>
+            <div id="wm-text-controls" class="mb-3">
+              <label for="wm-text" class="field-label">Nội dung chữ</label
+              ><input
+                id="wm-text"
+                type="text"
+                value="© CleanBox"
+                class="input"
+              />
+            </div>
+            <div id="wm-logo-controls" class="hidden mb-3">
+              <label class="field-label">Chọn ảnh Logo (PNG trong suốt)</label
+              ><input
+                id="wm-logo-input"
+                type="file"
+                accept="image/*"
+                class="input input-sm"
+              />
+            </div>
+            <div class="canvas-stage mb-3">
+              <canvas id="wm-canvas"></canvas>
+            </div>
+            <div class="flex-between">
+              <span></span>
+              <div class="btn-group">
+                <select id="wm-format" class="select select-sm w-auto">
+                  <option value="image/png">PNG</option>
+                  <option value="image/jpeg">JPG</option>
+                  <option value="image/webp">WebP</option>
+                </select>
+                <button type="button" class="btn btn-teal" id="wm-export">
+                  Xuất ảnh đã đóng dấu
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 14. Che mờ nhạy cảm (MỚI) -->
+        <section id="panel-image-redact" class="tool-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">
+                Che mờ nhạy cảm <span class="tool-card-badge">Mới</span>
+              </h2>
+              <p class="panel-desc">
+                Kéo chuột/chạm tay vẽ vùng làm mờ (Blur), ô vuông (Pixelate)
+                hoặc che đen lên số tài khoản, CCCD, SĐT trước khi gửi ảnh.
+              </p>
+            </div>
+            <div class="panel-head-right">
+              <span id="redact-count" class="pill pill-primary"
+                >0 vùng đã che</span
+              >
+            </div>
+          </div>
+          <div
+            id="redact-dropzone"
+            class="dropzone"
+            tabindex="0"
+            role="button"
+            aria-label="Chọn ảnh cần che thông tin"
+          >
+            <input
+              id="redact-file-input"
+              type="file"
+              accept="image/*"
+              class="hidden"
+            />
+            <p class="dropzone-title">
+              Chọn ảnh cần che, kéo thả hoặc bấm Ctrl + V
+            </p>
+            <p id="redact-info" class="dropzone-sub">
+              Ảnh được xuất lại hoàn toàn sạch (tự xóa luôn EXIF)
+            </p>
+          </div>
+          <div id="redact-workspace" class="hidden mt-4">
+            <div class="grid-3 mb-3">
+              <div>
+                <label for="redact-mode" class="field-label">Kiểu che</label
+                ><select id="redact-mode" class="select select-sm">
+                  <option value="pixelate">
+                    Ô vuông (Pixelate - Khuyên dùng)
+                  </option>
+                  <option value="blur">Làm mờ (Blur)</option>
+                  <option value="solid">Hộp màu đặc</option>
+                </select>
+              </div>
+              <div>
+                <label for="redact-strength" class="field-label">Độ mạnh</label
+                ><input
+                  id="redact-strength"
+                  type="range"
+                  min="6"
+                  max="32"
+                  value="16"
+                />
+              </div>
+              <div>
+                <label for="redact-color" class="field-label">Màu hộp che</label
+                ><input
+                  id="redact-color"
+                  type="color"
+                  value="#0F172A"
+                  class="color-input"
+                />
+              </div>
+            </div>
+            <div class="canvas-stage mb-3">
+              <canvas
+                id="redact-canvas"
+                style="cursor: crosshair; touch-action: none"
+              ></canvas>
+            </div>
+            <div class="panel-footer">
+              <div class="btn-group">
+                <button type="button" class="btn" id="redact-undo">
+                  ↶ Hoàn tác vùng cuối
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-danger-ghost"
+                  id="redact-clear"
+                >
+                  Xóa mọi vùng che
+                </button>
+              </div>
+              <button
+                type="button"
+                class="btn btn-teal btn-lg"
+                id="redact-export"
+              >
+                Xuất ảnh sạch
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 15. Ghép ảnh / CCCD A4 (MỚI) -->
+        <section id="panel-image-stitch" class="tool-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">
+                Ghép ảnh &amp; CCCD 2 mặt A4
+                <span class="tool-card-badge">Mới</span>
+              </h2>
+              <p class="panel-desc">
+                Chọn 2–6 ảnh ghép ngang, dọc, lưới 2×2 hoặc chế độ
+                <strong>CCCD 2 mặt canh giữa khổ A4</strong> sẵn sàng xuất PDF
+                in ngay.
+              </p>
+            </div>
+            <div class="panel-head-right">
+              <span id="stitch-count" class="pill pill-primary">0 ảnh</span>
+            </div>
+          </div>
+          <div
+            id="stitch-dropzone"
+            class="dropzone"
+            tabindex="0"
+            role="button"
+            aria-label="Chọn 2 đến 6 ảnh để ghép"
+          >
+            <input
+              id="stitch-file-input"
+              type="file"
+              accept="image/*"
+              multiple
+              class="hidden"
+            />
+            <p class="dropzone-title">
+              Chọn 2–6 ảnh (ví dụ: Mặt trước + Mặt sau CCCD)
+            </p>
+            <p class="dropzone-sub">
+              Hỗ trợ kéo thả hoặc Ctrl + V thêm từng ảnh
+            </p>
+          </div>
+          <div id="stitch-workspace" class="hidden mt-4">
+            <div class="grid-4 mb-3">
+              <div>
+                <label for="stitch-layout" class="field-label">Bố cục</label
+                ><select id="stitch-layout" class="select select-sm">
+                  <option value="cccd-a4">CCCD 2 mặt (Khổ A4)</option>
+                  <option value="horizontal">Ghép ngang</option>
+                  <option value="vertical">Ghép dọc</option>
+                  <option value="grid">Lưới 2×2</option>
+                </select>
+              </div>
+              <div>
+                <label for="stitch-fit" class="field-label">Khung ảnh</label
+                ><select id="stitch-fit" class="select select-sm">
+                  <option value="contain">Giữ trọn ảnh (Contain)</option>
+                  <option value="cover">Lấp đầy khung (Cover)</option>
+                </select>
+              </div>
+              <div>
+                <label for="stitch-gap" class="field-label">Khoảng cách</label
+                ><input
+                  id="stitch-gap"
+                  type="range"
+                  min="0"
+                  max="60"
+                  value="18"
+                />
+              </div>
+              <div>
+                <label for="stitch-radius" class="field-label">Bo góc</label
+                ><input
+                  id="stitch-radius"
+                  type="range"
+                  min="0"
+                  max="48"
+                  value="12"
+                />
+              </div>
+            </div>
+            <div class="flex-row mb-3">
+              <label class="text-xs text-muted" style="font-weight: 700"
+                >Màu nền:</label
+              >
+              <input
+                id="stitch-bg"
+                type="color"
+                value="#FFFFFF"
+                style="
+                  width: 46px;
+                  height: 32px;
+                  border-radius: 8px;
+                  border: 1px solid var(--border);
+                "
+              />
+              <button type="button" class="btn btn-sm" id="stitch-swap">
+                ⇄ Đảo thứ tự
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-danger-ghost"
+                id="stitch-clear"
+              >
+                Xóa hết
+              </button>
+            </div>
+            <div class="canvas-stage mb-3">
+              <canvas id="stitch-canvas"></canvas>
+            </div>
+            <div class="panel-footer">
+              <span></span>
+              <div class="btn-group">
+                <button type="button" class="btn btn-soft" id="stitch-to-pdf">
+                  → Chuyển sang PDF
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-teal btn-lg"
+                  id="stitch-export"
+                >
+                  Tải ảnh đã ghép
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 16. Xóa Metadata / EXIF ảnh (MỚI) -->
+        <section id="panel-image-exif" class="tool-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">
+                Xóa Metadata / EXIF ảnh <span class="tool-card-badge">Mới</span>
+              </h2>
+              <p class="panel-desc">
+                Phát hiện dữ liệu ẩn (GPS, tên thiết bị chụp, phần mềm chỉnh
+                sửa) và tái mã hóa ảnh sạch hoàn toàn trước khi chia sẻ.
+              </p>
+            </div>
+          </div>
+          <div
+            id="exif-dropzone"
+            class="dropzone"
+            tabindex="0"
+            role="button"
+            aria-label="Chọn ảnh để kiểm tra và xóa EXIF"
+          >
+            <input
+              id="exif-file-input"
+              type="file"
+              accept="image/*"
+              class="hidden"
+            />
+            <p class="dropzone-title">
+              Chọn ảnh JPG / PNG / WebP hoặc dán Ctrl + V
+            </p>
+            <p class="dropzone-sub">
+              Phân tích ngay trên máy, không gửi ảnh đi bất cứ đâu
+            </p>
+          </div>
+          <div id="exif-result" class="hidden mt-4">
+            <div id="exif-meta-list" class="grid-3 mb-3"></div>
+            <div id="exif-details" class="box mb-3"></div>
+            <div class="flex-between">
+              <select id="exif-format" class="select w-auto">
+                <option value="image/jpeg">Xuất JPG sạch</option>
+                <option value="image/png">Xuất PNG sạch</option>
+                <option value="image/webp">Xuất WebP sạch</option>
+              </select>
+              <button
+                type="button"
+                class="btn btn-teal btn-lg"
+                id="exif-clean-export"
+              >
+                Xóa sạch metadata &amp; Tải về
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 17. Lấy mã màu từ ảnh -->
+        <section id="panel-color-picker" class="tool-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Lấy mã màu từ ảnh</h2>
+              <p class="panel-desc">
+                Kính lúp soi từng pixel, hỗ trợ kênh trong suốt RGBA, trích xuất
+                bảng màu chủ đạo và EyeDropper toàn màn hình.
+              </p>
+            </div>
+            <div class="panel-head-right">
+              <button type="button" class="btn btn-soft" id="picker-eyedropper">
+                Chấm màu màn hình
+              </button>
+            </div>
+          </div>
+          <div
+            id="picker-dropzone"
+            class="dropzone"
+            tabindex="0"
+            role="button"
+            aria-label="Chọn ảnh để lấy mã màu"
+          >
+            <input
+              id="picker-file-input"
+              type="file"
+              accept="image/*"
+              class="hidden"
+            />
+            <p class="dropzone-title">Chọn ảnh, kéo thả hoặc bấm Ctrl + V</p>
+            <p id="picker-info" class="dropzone-sub">
+              Rê chuột để phóng to soi pixel, bấm để lấy mã màu
+            </p>
+          </div>
+          <div id="picker-workspace" class="hidden mt-4">
+            <div class="canvas-stage mb-3" style="position: relative">
+              <canvas id="picker-canvas" style="cursor: crosshair"></canvas>
+              <div id="picker-loupe" class="loupe hidden">
+                <canvas
+                  id="picker-loupe-canvas"
+                  width="88"
+                  height="88"
+                ></canvas>
+              </div>
+            </div>
+            <div class="grid-4 mb-3">
+              <div
+                class="stat-card"
+                style="display: flex; align-items: center; gap: 10px"
+              >
+                <div
+                  id="picker-swatch"
+                  style="
+                    width: 40px;
+                    height: 40px;
+                    border-radius: 10px;
+                    border: 1px solid var(--border-strong);
+                    background: #0284c7;
+                    flex-shrink: 0;
+                  "
+                ></div>
+                <div>
+                  <div class="stat-label">Màu đang chọn</div>
+                  <div class="text-xs text-muted">Bấm ô bên cạnh để copy</div>
+                </div>
+              </div>
+              <button
+                type="button"
+                id="picker-hex-btn"
+                class="stat-card"
+                style="text-align: left"
+              >
+                <div class="stat-label">HEX</div>
+                <div id="picker-hex" class="stat-val">#0284C7</div>
+              </button>
+              <button
+                type="button"
+                id="picker-rgb-btn"
+                class="stat-card"
+                style="text-align: left"
+              >
+                <div class="stat-label">RGB / RGBA</div>
+                <div id="picker-rgb" class="stat-val">rgb(2, 132, 199)</div>
+              </button>
+              <button
+                type="button"
+                id="picker-hsl-btn"
+                class="stat-card"
+                style="text-align: left"
+              >
+                <div class="stat-label">HSL</div>
+                <div id="picker-hsl" class="stat-val">hsl(200, 98%, 39%)</div>
+              </button>
+            </div>
+            <div class="mb-3">
+              <div class="field-label">
+                Bảng màu chủ đạo trích xuất tự động (bấm để copy):
+              </div>
+              <div id="picker-palette" class="palette-row"></div>
+            </div>
+            <div id="picker-history-wrap" class="hidden">
+              <div class="field-label">Lịch sử màu đã lấy:</div>
+              <div id="picker-history" class="palette-row"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== NHÓM 3: TIỆN ÍCH & DỮ LIỆU ==================== -->
+        <!-- 18. Tạo mã QR tĩnh -->
+        <section id="panel-qr-generator" class="tool-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Tạo mã QR tĩnh</h2>
+              <p class="panel-desc">
+                Tạo trực tiếp live bằng thư viện nội bộ (100% offline), hỗ trợ
+                mạng Wi-Fi ẩn và cảnh báo độ tương phản thấp.
+              </p>
+            </div>
+            <select id="qr-mode" class="select select-sm w-auto">
+              <option value="text">Link / Văn bản</option>
+              <option value="wifi">Kết nối Wi-Fi</option>
+            </select>
+          </div>
+          <div class="split-12">
+            <div>
+              <div id="qr-text-fields" class="mb-3">
+                <label for="qr-text-input" class="field-label"
+                  >Nội dung hoặc đường dẫn</label
+                >
+                <textarea
+                  id="qr-text-input"
+                  rows="4"
+                  class="textarea"
+                  placeholder="https://example.com hoặc bất kỳ văn bản nào..."
+                ></textarea>
+              </div>
+              <div id="qr-wifi-fields" class="hidden mb-3">
+                <div class="mb-2">
+                  <label for="qr-wifi-ssid" class="field-label"
+                    >Tên Wi-Fi (SSID)</label
+                  ><input id="qr-wifi-ssid" type="text" class="input" />
+                </div>
+                <div class="mb-2">
+                  <label for="qr-wifi-pass" class="field-label">Mật khẩu</label
+                  ><input id="qr-wifi-pass" type="text" class="input" />
+                </div>
+                <div class="grid-2">
+                  <div>
+                    <label for="qr-wifi-enc" class="field-label">Bảo mật</label
+                    ><select id="qr-wifi-enc" class="select">
+                      <option value="WPA">WPA / WPA2</option>
+                      <option value="WEP">WEP</option>
+                      <option value="nopass">Không mật khẩu</option>
+                    </select>
+                  </div>
+                  <div style="display: flex; align-items: end">
+                    <label
+                      class="check-label box"
+                      style="width: 100%; padding: 9px 12px"
+                      ><input id="qr-wifi-hidden" type="checkbox" /> Mạng ẩn
+                      (Hidden)</label
+                    >
+                  </div>
+                </div>
+              </div>
+              <div class="grid-3 mb-3">
+                <div>
+                  <label for="qr-size" class="field-label">Kích thước</label
+                  ><select id="qr-size" class="select">
+                    <option value="256">256 × 256</option>
+                    <option value="512" selected>512 × 512</option>
+                    <option value="1024">1024 × 1024</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="qr-fg" class="field-label">Màu mã</label
+                  ><input
+                    id="qr-fg"
+                    type="color"
+                    value="#0C4A6E"
+                    class="color-input"
+                  />
+                </div>
+                <div>
+                  <label for="qr-bg" class="field-label">Màu nền</label
+                  ><input
+                    id="qr-bg"
+                    type="color"
+                    value="#FFFFFF"
+                    class="color-input"
+                  />
+                </div>
+              </div>
+              <div
+                id="qr-contrast-warn"
+                class="pill pill-warning hidden mb-3"
+                style="width: 100%; border-radius: 10px; white-space: normal"
+              ></div>
+              <button
+                type="button"
+                class="btn btn-emerald btn-lg"
+                id="qr-gen-btn"
+                style="width: 100%"
+              >
+                Tạo mã QR
+              </button>
+            </div>
+            <div class="qr-preview-box">
+              <canvas id="qr-output-canvas" class="hidden"></canvas>
+              <p id="qr-placeholder" class="text-xs text-muted">
+                Nhập nội dung để xem trước mã QR ngay lập tức
+              </p>
+              <div class="btn-group mt-3">
+                <button
+                  type="button"
+                  class="btn btn-soft hidden"
+                  id="qr-copy-btn"
+                >
+                  Sao chép ảnh
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-emerald hidden"
+                  id="qr-download-btn"
+                >
+                  Tải .png
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 19. Tạo mã VietQR (MỚI) -->
+        <section id="panel-vietqr-generator" class="tool-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">
+                Tạo mã VietQR (Chuyển khoản VN)
+                <span class="tool-card-badge">Mới</span>
+              </h2>
+              <p class="panel-desc">
+                Sinh chuẩn chuỗi EMVCo / VietQR (kèm checksum CRC16-CCITT) ngay
+                trên thiết bị, không gọi bất kỳ API bên ngoài nào.
+              </p>
+            </div>
+          </div>
+          <div class="split-12">
+            <div>
+              <div class="mb-3">
+                <label for="vqr-bank" class="field-label"
+                  >Ngân hàng thụ hưởng</label
+                ><select id="vqr-bank" class="select"></select>
+              </div>
+              <div class="grid-2 mb-3">
+                <div>
+                  <label for="vqr-account" class="field-label"
+                    >Số tài khoản</label
+                  ><input
+                    id="vqr-account"
+                    type="text"
+                    class="input font-mono"
+                    placeholder="Ví dụ: 0123456789"
+                  />
+                </div>
+                <div>
+                  <label for="vqr-amount" class="field-label"
+                    >Số tiền VNĐ (tùy chọn)</label
+                  ><input
+                    id="vqr-amount"
+                    type="number"
+                    min="0"
+                    class="input font-mono"
+                    placeholder="Để trống nếu tự nhập"
+                  />
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="vqr-memo" class="field-label"
+                  >Nội dung chuyển khoản (tự bỏ dấu)</label
+                ><input
+                  id="vqr-memo"
+                  type="text"
+                  class="input"
+                  placeholder="Ví dụ: Thanh toan don hang 102"
+                />
+              </div>
+              <button
+                type="button"
+                class="btn btn-emerald btn-lg"
+                id="vqr-gen"
+                style="width: 100%"
+              >
+                Tạo mã VietQR
+              </button>
+              <div class="mt-3">
+                <label for="vqr-payload" class="field-label"
+                  >Chuỗi EMVCo đã tạo</label
+                ><input
+                  id="vqr-payload"
+                  type="text"
+                  class="input input-sm font-mono"
+                  readonly
+                  placeholder="000201..."
+                />
+              </div>
+            </div>
+            <div class="qr-preview-box">
+              <canvas id="vqr-canvas" class="hidden"></canvas>
+              <p id="vqr-placeholder" class="text-xs text-muted">
+                Chọn ngân hàng và nhập số tài khoản để tạo mã VietQR
+              </p>
+              <div class="btn-group mt-3">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-soft hidden"
+                  id="vqr-copy-payload"
+                >
+                  Copy chuỗi
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-soft hidden"
+                  id="vqr-copy"
+                >
+                  Copy ảnh
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-emerald hidden"
+                  id="vqr-download"
+                >
+                  Tải .png
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 20. JSON / CSV -->
+        <section id="panel-json-csv" class="tool-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Chuyển đổi JSON / CSV</h2>
+              <p class="panel-desc">
+                Làm đẹp, báo lỗi rõ dòng/cột, xem dạng bảng, copy bảng Markdown,
+                hỗ trợ dấu <code>;</code> / Tab và flatten object lồng nhau.
+              </p>
+            </div>
+            <span id="json-status" class="pill pill-primary">Sẵn sàng</span>
+          </div>
+          <div class="toolbar">
+            <button type="button" class="btn btn-primary" data-json="format">
+              Làm đẹp JSON
+            </button>
+            <button type="button" class="btn btn-soft" data-json="minify">
+              Thu gọn
+            </button>
+            <button type="button" class="btn btn-soft" data-json="validate">
+              Kiểm tra lỗi
+            </button>
+            <button type="button" class="btn btn-dark" data-json="jsonToCsv">
+              JSON → CSV
+            </button>
+            <button type="button" class="btn btn-dark" data-json="csvToJson">
+              CSV → JSON
+            </button>
+            <button type="button" class="btn btn-soft" data-json="previewTable">
+              Xem bảng
+            </button>
+            <button type="button" class="btn btn-sm" id="json-copy-md">
+              Copy Markdown
+            </button>
+            <button type="button" class="btn btn-sm" id="json-sample">
+              Mẫu thử
+            </button>
+          </div>
+          <div class="flex-row mb-3">
+            <label class="text-xs text-muted" style="font-weight: 700"
+              >Dấu phân cách CSV:</label
+            >
+            <select id="json-sep" class="select select-sm w-auto">
+              <option value=",">Phẩy (,)</option>
+              <option value=";">Chấm phẩy (; — Excel VN)</option>
+              <option value="tab">Tab (Google Sheets)</option>
+            </select>
+            <label class="check-label"
+              ><input id="json-flatten" type="checkbox" checked /> Flatten
+              object lồng nhau</label
+            >
+            <label class="check-label"
+              ><input id="json-cast" type="checkbox" checked /> Tự ép kiểu
+              số/boolean</label
+            >
+            <label
+              class="btn btn-sm"
+              style="margin-left: auto; cursor: pointer"
+            >
+              Mở file .json/.csv<input
+                id="json-file-input"
+                type="file"
+                accept=".json,.csv,.tsv,.txt"
+                class="hidden"
+              />
+            </label>
+          </div>
+          <textarea
+            id="json-input"
+            rows="10"
+            class="textarea font-mono"
+            placeholder='Dán JSON (VD: [{"ten":"An","diem":9}]) hoặc CSV...'
+          ></textarea>
+          <div id="json-table-wrap" class="table-wrap hidden nice-scroll"></div>
+          <div class="panel-footer">
+            <div class="btn-group">
+              <button
+                type="button"
+                class="btn btn-danger-ghost"
+                id="json-clear"
+              >
+                Xóa trắng
+              </button>
+              <button type="button" class="btn" id="json-undo-btn" disabled>
+                ↶ Hoàn tác
+              </button>
+              <button type="button" class="btn" id="json-redo-btn" disabled>
+                ↷ Làm lại
+              </button>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-soft" id="json-dl-json">
+                Tải .json
+              </button>
+              <button type="button" class="btn btn-soft" id="json-dl-csv">
+                Tải .csv
+              </button>
+              <button type="button" class="btn btn-emerald" id="json-copy">
+                Sao chép
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 21. Mã hóa / Hash / JWT (MỚI) -->
+        <section id="panel-crypto-tools" class="tool-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">
+                Mã hóa / Hash / JWT <span class="tool-card-badge">Mới</span>
+              </h2>
+              <p class="panel-desc">
+                Base64 hỗ trợ tiếng Việt UTF-8, URL Encode, HTML Entities, giải
+                mã JWT cục bộ và băm SHA-1/256/384/512 bằng Web Crypto API.
+              </p>
+            </div>
+          </div>
+          <div class="toolbar">
+            <button type="button" class="btn btn-primary" data-crypto="b64enc">
+              Base64 Encode
+            </button>
+            <button type="button" class="btn btn-soft" data-crypto="b64dec">
+              Base64 Decode
+            </button>
+            <button type="button" class="btn btn-soft" data-crypto="urlenc">
+              URL Encode
+            </button>
+            <button type="button" class="btn btn-soft" data-crypto="urldec">
+              URL Decode
+            </button>
+            <button type="button" class="btn btn-soft" data-crypto="htmlenc">
+              HTML Escape
+            </button>
+            <button type="button" class="btn btn-soft" data-crypto="htmldec">
+              HTML Unescape
+            </button>
+            <button type="button" class="btn btn-dark" data-crypto="jwt">
+              Giải mã JWT
+            </button>
+            <button type="button" class="btn btn-emerald" data-crypto="sha256">
+              SHA-256
+            </button>
+            <button type="button" class="btn btn-soft" data-crypto="sha512">
+              SHA-512
+            </button>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="crypto-input" class="field-label">Đầu vào</label
+              ><textarea
+                id="crypto-input"
+                rows="8"
+                class="textarea font-mono"
+                placeholder="Dán văn bản, chuỗi Base64, URL hoặc JWT token..."
+              ></textarea>
+            </div>
+            <div>
+              <label for="crypto-output" class="field-label">Kết quả</label
+              ><textarea
+                id="crypto-output"
+                rows="8"
+                class="textarea font-mono"
+                readonly
+                placeholder="Kết quả xử lý cục bộ..."
+              ></textarea>
+            </div>
+          </div>
+          <div class="panel-footer">
+            <div class="btn-group">
+              <button
+                type="button"
+                class="btn btn-danger-ghost"
+                id="crypto-clear"
+              >
+                Xóa
+              </button>
+              <button type="button" class="btn" id="crypto-swap">
+                ⇄ Đảo Vào/Ra
+              </button>
+            </div>
+            <button type="button" class="btn btn-emerald" id="crypto-copy">
+              Sao chép kết quả
+            </button>
+          </div>
+        </section>
+
+        <!-- 22. Thời gian & Ngày tháng (MỚI) -->
+        <section id="panel-date-time" class="tool-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">
+                Thời gian &amp; Ngày tháng
+                <span class="tool-card-badge">Mới</span>
+              </h2>
+              <p class="panel-desc">
+                Quy đổi Unix Timestamp (giây / ms) sang giờ Việt Nam (UTC+7) và
+                đếm số ngày làm việc giữa 2 mốc ngày.
+              </p>
+            </div>
+          </div>
+          <div class="grid-2 mb-4">
+            <div class="stat-card">
+              <div class="stat-label">Unix Timestamp hiện tại (giây)</div>
+              <div id="dt-live-unix" class="stat-val" style="font-size: 20px">
+                0
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Giờ Việt Nam hiện tại (UTC+7)</div>
+              <div id="dt-live-vn" class="stat-val" style="font-size: 20px">
+                -
+              </div>
+            </div>
+          </div>
+          <div class="box mb-4">
+            <div class="field-label mb-2">
+              Quy đổi Unix Timestamp ↔ Ngày giờ
+            </div>
+            <div class="grid-2 mb-3">
+              <div>
+                <input
+                  id="dt-unix-input"
+                  type="text"
+                  class="input font-mono"
+                  placeholder="Ví dụ: 1735000000"
+                />
+              </div>
+              <div class="btn-group">
+                <button type="button" class="btn btn-primary" id="dt-to-date">
+                  → Ngày giờ
+                </button>
+                <button type="button" class="btn btn-soft" id="dt-use-now">
+                  Lấy hiện tại
+                </button>
+              </div>
+            </div>
+            <div class="grid-2 mb-3">
+              <div>
+                <input
+                  id="dt-date-input"
+                  type="datetime-local"
+                  class="input font-mono"
+                />
+              </div>
+              <div>
+                <button type="button" class="btn btn-soft" id="dt-to-unix">
+                  → Unix Timestamp
+                </button>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="stat-card">
+                <div class="stat-label">Giờ VN (UTC+7)</div>
+                <div id="dt-res-vn" class="stat-val">-</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">ISO / UTC</div>
+                <div id="dt-res-utc" class="stat-val">-</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Milliseconds</div>
+                <div id="dt-res-ms" class="stat-val">-</div>
+              </div>
+            </div>
+          </div>
+          <div class="box">
+            <div class="field-label mb-2">Tính khoảng cách giữa 2 ngày</div>
+            <div class="grid-2 mb-3">
+              <div>
+                <label for="dt-start" class="field-label">Từ ngày</label
+                ><input id="dt-start" type="date" class="input font-mono" />
+              </div>
+              <div>
+                <label for="dt-end" class="field-label">Đến ngày</label
+                ><input id="dt-end" type="date" class="input font-mono" />
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="stat-card">
+                <div class="stat-label">Tổng số ngày</div>
+                <div id="dt-diff-days" class="stat-val">-</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Số tuần</div>
+                <div id="dt-diff-weeks" class="stat-val">-</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Ngày làm việc</div>
+                <div id="dt-diff-work" class="stat-val">-</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 23. Chuyển đổi đơn vị -->
+        <section id="panel-unit-converter" class="tool-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Chuyển đổi đơn vị nhanh</h2>
+              <p class="panel-desc">
+                Tách biệt rõ chuẩn nhị phân
+                <strong>KiB/MiB/GiB (1024)</strong> và chuẩn SI
+                <strong>KB/MB/GB (1000)</strong>, cùng CSS, nhiệt độ, độ dài.
+              </p>
+            </div>
+          </div>
+          <div class="toolbar">
+            <button
+              type="button"
+              class="btn unit-cat-btn btn-active"
+              data-cat="dataBin"
+            >
+              Nhị phân (1024 — KiB/MiB)
+            </button>
+            <button type="button" class="btn unit-cat-btn" data-cat="dataSi">
+              Thập phân SI (1000 — KB/MB)
+            </button>
+            <button type="button" class="btn unit-cat-btn" data-cat="css">
+              CSS (px/rem)
+            </button>
+            <button type="button" class="btn unit-cat-btn" data-cat="temp">
+              Nhiệt độ (°C/°F)
+            </button>
+            <button type="button" class="btn unit-cat-btn" data-cat="length">
+              Độ dài (cm/inch)
+            </button>
+          </div>
+          <div id="unit-css-base-wrap" class="flex-row mb-3 hidden">
+            <label
+              for="unit-css-base"
+              class="text-xs text-muted"
+              style="font-weight: 700"
+              >Cỡ chữ gốc (1 rem =):</label
+            >
+            <input
+              id="unit-css-base"
+              type="number"
+              value="16"
+              min="1"
+              class="input input-sm font-mono"
+              style="width: 84px"
+            />
+            <span class="text-xs">px</span>
+          </div>
+          <div class="grid-4 mb-3">
+            <div>
+              <label for="unit-value" class="field-label">Giá trị</label
+              ><input
+                id="unit-value"
+                type="number"
+                step="any"
+                value="1"
+                class="input font-mono"
+              />
+            </div>
+            <div>
+              <label for="unit-from" class="field-label">Từ</label
+              ><select id="unit-from" class="select"></select>
+            </div>
+            <div style="display: flex; align-items: end">
+              <button
+                type="button"
+                class="btn btn-soft"
+                id="unit-swap"
+                style="width: 100%"
+              >
+                ⇄ Đảo
+              </button>
+            </div>
+            <div>
+              <label for="unit-to" class="field-label">Sang</label
+              ><select id="unit-to" class="select"></select>
+            </div>
+          </div>
+          <div class="box flex-between mb-3">
+            <div>
+              <div class="stat-label">Kết quả quy đổi</div>
+              <div id="unit-result" class="stat-val" style="font-size: 22px">
+                1
+              </div>
+            </div>
+            <button type="button" class="btn btn-emerald" id="unit-copy">
+              Sao chép kết quả
+            </button>
+          </div>
+          <div id="unit-all-grid" class="grid-3"></div>
+        </section>
+
+        <!-- 24. Nén & Xem file ZIP (MỚI) -->
+        <section id="panel-zip-tool" class="tool-panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">
+                Nén &amp; Xem file ZIP <span class="tool-card-badge">Mới</span>
+              </h2>
+              <p class="panel-desc">
+                Đóng gói nhiều tệp bất kỳ thành 1 file <code>.zip</code> hoặc mở
+                xem và giải nén từng file bên trong <code>.zip</code> hoàn toàn
+                offline.
+              </p>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="box">
+              <div class="field-label mb-2">1. Tạo file ZIP từ nhiều tệp</div>
+              <div
+                id="zip-pack-drop"
+                class="dropzone"
+                tabindex="0"
+                role="button"
+                aria-label="Chọn tệp để đóng gói ZIP"
+              >
+                <input
+                  id="zip-pack-input"
+                  type="file"
+                  multiple
+                  class="hidden"
+                />
+                <p class="dropzone-title">Kéo thả hoặc chọn tệp cần nén</p>
+                <p class="dropzone-sub">
+                  Lưu ý: giới hạn khuyến nghị &lt; 250 MB
+                </p>
+              </div>
+              <div id="zip-pack-actions" class="hidden mt-3">
+                <div class="flex-between mb-2">
+                  <span id="zip-pack-count" class="pill pill-primary"
+                    >0 tệp</span
+                  >
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-danger-ghost"
+                    id="zip-pack-clear"
+                  >
+                    Xóa
+                  </button>
+                </div>
+                <div class="flex-row">
+                  <input
+                    id="zip-pack-name"
+                    type="text"
+                    value="cleanbox-archive"
+                    class="input input-sm font-mono"
+                    style="flex: 1"
+                  />
+                  <button
+                    type="button"
+                    class="btn btn-emerald"
+                    id="zip-pack-create"
+                  >
+                    Tải .zip
+                  </button>
+                </div>
+              </div>
+              <div id="zip-pack-list" class="item-list"></div>
+            </div>
+
+            <div class="box">
+              <div class="field-label mb-2">
+                2. Mở xem &amp; giải nén file ZIP
+              </div>
+              <div
+                id="zip-read-drop"
+                class="dropzone"
+                tabindex="0"
+                role="button"
+                aria-label="Chọn file ZIP để mở xem"
+              >
+                <input
+                  id="zip-read-input"
+                  type="file"
+                  accept=".zip"
+                  class="hidden"
+                />
+                <p class="dropzone-title">Chọn 1 file .zip để xem danh sách</p>
+                <p id="zip-read-info" class="dropzone-sub">
+                  Hỗ trợ giải nén Store &amp; Deflate (trình duyệt mới)
+                </p>
+              </div>
+              <div id="zip-read-list" class="item-list"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <div>
+          <strong>CleanBox v3.2.0</strong> • 24 công cụ cục bộ • Zero CDN • Aurora
+          UI
+        </div>
+        <div class="btn-group">
+          <button
+            type="button"
+            class="btn btn-sm btn-soft"
+            data-open-modal="pwa-modal"
+          >
+            Cài Offline / PWA
+          </button>
+          <a
+            href="https://github.com/vietanhnguyenkhac29-tech/CleanBox"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-sm"
+            style="text-decoration: none"
+            >GitHub Repo</a
+          >
+        </div>
+      </div>
+    </footer>
+
+    <!-- Mobile Floating Glass Bottom Dock -->
+    <nav class="mobile-bottom-nav" aria-label="Điều hướng nhanh di động">
+      <button type="button" class="bottom-nav-btn active" data-bnav="home">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>
+        <span>Trang chủ</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-bnav="text">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+          />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="8" y1="13" x2="16" y2="13" />
+          <line x1="8" y1="17" x2="13" y2="17" />
+        </svg>
+        <span>Văn bản</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-bnav="image">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect width="18" height="18" x="3" y="3" rx="3" />
+          <circle cx="9" cy="9" r="2" />
+          <path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21" />
+        </svg>
+        <span>Ảnh/PDF</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-bnav="util">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect width="7" height="7" x="3" y="3" rx="1.5" />
+          <rect width="7" height="7" x="14" y="3" rx="1.5" />
+          <rect width="7" height="7" x="14" y="14" rx="1.5" />
+          <rect width="7" height="7" x="3" y="14" rx="1.5" />
+        </svg>
+        <span>Tiện ích</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-bnav="search">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <span>Tìm kiếm</span>
+      </button>
+    </nav>
+
+    <!-- Mobile Drawer -->
+    <div
+      id="mobile-drawer"
+      class="drawer-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu công cụ"
+    >
+      <div class="drawer-panel nice-scroll">
+        <div class="drawer-head">
+          <strong>Danh mục 24 công cụ</strong>
+          <button
+            type="button"
+            class="icon-btn"
+            id="drawer-close-btn"
+            aria-label="Đóng"
+          >
+            ✕
+          </button>
+        </div>
+        <input
+          id="drawer-search"
+          type="search"
+          class="input input-sm mb-2"
+          placeholder="Tìm nhanh công cụ..."
+        />
+        <nav id="drawer-nav"></nav>
+      </div>
+    </div>
+
+    <!-- Command Palette (Ctrl + K) -->
+    <div
+      id="cmd-modal"
+      class="modal-backdrop cmd-modal hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Tìm công cụ nhanh"
+    >
+      <div class="cmd-card">
+        <div class="cmd-input-row">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            id="cmd-input"
+            type="text"
+            class="cmd-input"
+            placeholder="Gõ tên công cụ (vd: vietqr, pdf, che mo, slug, diff)..."
+          />
+          <span class="kbd">Esc</span>
+        </div>
+        <div id="cmd-results" class="cmd-results nice-scroll"></div>
+      </div>
+    </div>
+
+    <!-- PWA Modal -->
+    <div
+      id="pwa-modal"
+      class="modal-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pwa-modal-title"
+    >
+      <div class="modal-card">
+        <div class="flex-between mb-3">
+          <h3 id="pwa-modal-title" style="margin: 0; font-size: 16px">
+            Cài CleanBox dùng Offline
+          </h3>
+          <button
+            type="button"
+            class="icon-btn"
+            data-close-modal="pwa-modal"
+            aria-label="Đóng"
+          >
+            ✕
+          </button>
+        </div>
+        <p class="text-xs text-muted" style="line-height: 1.65">
+          <strong>Android (Chrome):</strong> Bấm <code>⋮</code> góc trên phải →
+          <strong>Thêm vào màn hình chính</strong>.<br />
+          <strong>iPhone / iPad (Safari):</strong> Bấm
+          <strong>Chia sẻ</strong> →
+          <strong>Thêm vào Màn hình chính</strong>.<br />
+          <strong>Máy tính:</strong> Bấm biểu tượng cài đặt trên thanh địa chỉ,
+          hoặc tải repo về và mở trực tiếp <code>index.html</code> (v3.2.0 không
+          cần Internet hay CDN!).
+        </p>
+        <button
+          type="button"
+          class="btn btn-primary mt-3"
+          style="width: 100%"
+          data-close-modal="pwa-modal"
+        >
+          Đã hiểu
+        </button>
+      </div>
+    </div>
+
+    <!-- Global Drag Overlay -->
+    <div id="global-drop-overlay" class="global-drop-overlay hidden">
+      <div class="global-drop-card">Thả tệp vào đây để xử lý ngay</div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- Vùng in PDF dự phòng -->
+    <div id="print-pdf-area" class="hidden"></div>
+
+    <!-- Scripts nội bộ 100% offline -->
+    <script src="./js/core.js"></script>
+    <script src="./js/tools-text.js"></script>
+    <script src="./js/tools-image.js"></script>
+    <script src="./js/tools-util.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        CB.bindShellEvents();
+        CB.initTextTools();
+        CB.initImageTools();
+        CB.initUtilTools();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,41 @@
+name: Build Desktop (Electron — Windows / macOS / Linux)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Build Windows installers
+        if: runner.os == 'Windows'
+        run: npx electron-builder --config desktop/electron-builder.yml --win --publish never
+      - name: Build macOS DMG
+        if: runner.os == 'macOS'
+        run: npx electron-builder --config desktop/electron-builder.yml --mac --publish never
+      - name: Build Linux AppImage & DEB
+        if: runner.os == 'Linux'
+        run: npx electron-builder --config desktop/electron-builder.yml --linux --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vanhnahub-desktop-${{ matrix.os }}
+          path: |
+            release-desktop/*.exe
+            release-desktop/*.dmg
+            release-desktop/*.AppImage
+            release-desktop/*.deb
+          if-no-files-found: warn
