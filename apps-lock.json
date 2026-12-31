@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30T11:09:49.746Z",
+  "updatedAt": "2026-12-31T07:44:16.463Z",
   "apps": {
     "vanhmico": {
       "repo": "vietanhnguyenkhac29-tech/Vanhmico",
@@ -37,8 +37,8 @@
     "shenhe-translate": {
       "repo": "vietanhnguyenkhac29-tech/Shenhe-Translate",
       "branch": "main",
-      "commit": "60f2fb29aa2e522493d2b1f5191d676439d3e0cb",
-      "version": "1.0.0",
+      "commit": "f8f0a7fdf95921acd810b817c42584022a671e4a",
+      "version": "1.1.0",
       "targetDir": "public/apps/shenhe-translate",
       "excludePaths": [
         ".git",
@@ -65,8 +65,8 @@
     "hosheno": {
       "repo": "vietanhnguyenkhac29-tech/Hosheno-a-book-programmers",
       "branch": "main",
-      "commit": "13257958361215f33befc17c99b6d6a13ccfd086",
-      "version": "1.0.2",
+      "commit": "1ce5626527bf6486c363c2918a797557ff52cfee",
+      "version": "1.1.0",
       "targetDir": "public/apps/hosheno",
       "excludePaths": [
         ".git",
