@@ -115,6 +115,10 @@ export function clearLiveOverride(appId: string): Record<string, LiveOverrideEnt
   return next;
 }
 
+export function getLiveOverride(appId: string): LiveOverrideEntry | null {
+  return loadLiveOverrides()[appId] || null;
+}
+
 export function isUsingLiveApp(appId: string): boolean {
   return Boolean(loadLiveOverrides()[appId]);
 }

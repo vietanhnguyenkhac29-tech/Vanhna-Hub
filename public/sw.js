@@ -6,7 +6,7 @@
  * - Không tự skipWaiting() giữa phiên để tránh lệch chunk JS/CSS; đợi người dùng bấm "Cập nhật ngay".
  */
 
-const CACHE_NAME = 'vanhnahub-shell-v1.2.0';
+const CACHE_NAME = 'vanhnahub-shell-v1.2.1';
 
 const CORE_SHELL = [
   './',

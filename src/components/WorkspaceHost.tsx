@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { buildAppUrl, EcosystemApp, getAppById, INSTALLED_APPS } from '../config/apps.registry';
 import { applyLivePreferencesToIframe } from '../services/bridge';
 import { HubSettings } from '../services/storage';
-import { isUsingLiveApp } from '../services/updates';
+import { getLiveOverride } from '../services/updates';
 import { AppAvatar, Icon } from './Icons';
 
 interface WorkspaceHostProps {
@@ -182,8 +182,13 @@ export function WorkspaceHost({
 
         const isPaneVisible = isVisiblePane(app.id);
         const token = reloadTokens[app.id] || 0;
-        const isLive = isUsingLiveApp(app.id);
-        const cacheBuster = token > 0 ? `r${token}` : undefined;
+        const liveOverride = getLiveOverride(app.id);
+        const isLive = Boolean(liveOverride);
+        const cacheBuster = liveOverride
+          ? `${liveOverride.commit.slice(0, 7)}${token > 0 ? `-${token}` : ''}`
+          : token > 0
+            ? `r${token}`
+            : undefined;
         const src = buildAppUrl(app, appPaths[app.id], isLive, cacheBuster);
 
         const splitSlot: 0 | 1 | -1 = splitMode

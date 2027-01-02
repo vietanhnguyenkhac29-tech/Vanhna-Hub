@@ -85,7 +85,7 @@ export function HomeView({
   const [categoryFilter, setCategoryFilter] = useState<AppCategory | 'all'>('all');
   const [checkingUpdates, setCheckingUpdates] = useState(false);
   const [updatingAppId, setUpdatingAppId] = useState<string | null>(null);
-  const [confirmLiveApp, setConfirmLiveApp] = useState<{ app: EcosystemApp; remoteCommit: string } | null>(null);
+  const [updatingAll, setUpdatingAll] = useState(false);
   const [updateMap, setUpdateMap] = useState<Record<string, AppUpdateInfo>>({});
   const [hubRelease, setHubRelease] = useState<HubReleaseCheckResult | null>(null);
 
@@ -123,20 +123,23 @@ export function HomeView({
     }
   };
 
-  const handleApplyUpdate = async (appId: string, allowLiveFallback = false) => {
+  const pendingUpdateApps = useMemo(
+    () =>
+      INSTALLED_APPS.filter((a) => {
+        const info = updateMap[a.id];
+        return info?.status === 'update-available' && Boolean(info.remoteCommit);
+      }),
+    [updateMap]
+  );
+
+  const handleApplyUpdate = async (appId: string) => {
     const app = INSTALLED_APPS.find((a) => a.id === appId);
     const info = updateMap[appId];
     if (!app || !info?.remoteCommit) return;
 
     setUpdatingAppId(appId);
     try {
-      const outcome = await applyAppUpdate(app, info.remoteCommit, allowLiveFallback);
-      if (outcome === 'pending-sync') {
-        // Hỏi xác nhận rõ ràng trước khi chuyển sang bản trực tuyến (cross-origin)
-        setConfirmLiveApp({ app, remoteCommit: info.remoteCommit });
-        return;
-      }
-      setConfirmLiveApp(null);
+      const outcome = await applyAppUpdate(app, info.remoteCommit, true);
       setUpdateMap((prev) => ({
         ...prev,
         [appId]: {
@@ -145,9 +148,21 @@ export function HomeView({
           isLive: outcome === 'live-updated'
         }
       }));
-      onAppUpdated(app.id, app.name, outcome);
+      onAppUpdated(app.id, app.name, outcome === 'live-updated' ? 'live-updated' : 'offline-updated');
     } finally {
       setUpdatingAppId(null);
+    }
+  };
+
+  const handleUpdateAll = async () => {
+    if (pendingUpdateApps.length === 0) return;
+    setUpdatingAll(true);
+    try {
+      for (const app of pendingUpdateApps) {
+        await handleApplyUpdate(app.id);
+      }
+    } finally {
+      setUpdatingAll(false);
     }
   };
 
@@ -449,15 +464,28 @@ export function HomeView({
               <h2 className="section-title">Ứng dụng của bạn ({displayedApps.length}/{INSTALLED_APPS.length})</h2>
               <p className="section-hint">Giữ nguyên trạng thái đang làm dở khi chuyển qua lại giữa các ứng dụng</p>
             </div>
-            <button
-              type="button"
-              className="btn btn-surface btn-sm"
-              disabled={checkingUpdates}
-              onClick={() => void handleCheckUpdates()}
-            >
-              <Icon name="refresh" size={15} />
-              <span>{checkingUpdates ? 'Đang kiểm tra...' : 'Kiểm tra cập nhật'}</span>
-            </button>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {pendingUpdateApps.length > 0 && (
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  disabled={updatingAll || Boolean(updatingAppId)}
+                  onClick={() => void handleUpdateAll()}
+                >
+                  <Icon name="download" size={15} />
+                  <span>{updatingAll ? 'Đang cập nhật...' : `Cập nhật tất cả (${pendingUpdateApps.length})`}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                className="btn btn-surface btn-sm"
+                disabled={checkingUpdates || updatingAll}
+                onClick={() => void handleCheckUpdates()}
+              >
+                <Icon name="refresh" size={15} />
+                <span>{checkingUpdates ? 'Đang kiểm tra...' : 'Kiểm tra cập nhật'}</span>
+              </button>
+            </div>
           </div>
 
           <div className="mode-strip" style={{ marginBottom: 16 }} role="group" aria-label="Chế độ không gian làm việc">
@@ -594,11 +622,11 @@ export function HomeView({
                       <button
                         type="button"
                         className="btn btn-primary btn-sm"
-                        disabled={updatingAppId === app.id}
-                        onClick={() => void handleApplyUpdate(app.id, false)}
+                        disabled={updatingAppId === app.id || updatingAll}
+                        onClick={() => void handleApplyUpdate(app.id)}
                       >
                         <Icon name="refresh" size={14} />
-                        <span>{updatingAppId === app.id ? 'Đang kiểm tra...' : 'Cập nhật ngay'}</span>
+                        <span>{updatingAppId === app.id ? 'Đang cập nhật...' : 'Cập nhật ngay'}</span>
                       </button>
                     </div>
                   )}
@@ -713,40 +741,6 @@ export function HomeView({
           </section>
         )}
       </div>
-
-      {/* Confirmation dialog before switching to live cross-origin fallback */}
-      {confirmLiveApp && (
-        <div
-          className="modal-backdrop center"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Xác nhận mở bản trực tuyến"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setConfirmLiveApp(null);
-          }}
-        >
-          <div className="pin-card" style={{ maxWidth: 440 }}>
-            <h2 className="section-title">Gói Offline chưa có bản mới của {confirmLiveApp.app.name}</h2>
-            <p className="section-hint">
-              Bạn có muốn tạm mở bản trực tuyến mới nhất từ GitHub Pages không?
-              <br />• Bản trực tuyến cần kết nối Internet và dùng kho dữ liệu trình duyệt tách riêng.
-              <br />• Bạn luôn có thể bấm <strong>“Quay về bản Offline”</strong> bất kỳ lúc nào.
-            </p>
-            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-              <button type="button" className="btn btn-surface btn-sm" onClick={() => setConfirmLiveApp(null)}>
-                Giữ bản Offline
-              </button>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={() => void handleApplyUpdate(confirmLiveApp.app.id, true)}
-              >
-                Mở bản trực tuyến
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
