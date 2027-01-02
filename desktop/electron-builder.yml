@@ -1,6 +1,14 @@
 appId: io.github.vietanhnguyenkhac29tech.vanhnahub
 productName: Vanhna Hub
-copyright: Copyright © 2026 Vanhna
+copyright: Copyright © 2026–2027 Vanhna
+
+compression: maximum
+asar: true
+
+electronLanguages:
+  - vi
+  - en-US
+  - en-GB
 
 directories:
   output: release-desktop
@@ -11,14 +19,14 @@ files:
   - desktop/**/*
   - public/icons/icon-512.png
   - package.json
-
-asar: true
+  - "!**/*.map"
 
 win:
   icon: public/icons/icon-512.png
+  artifactName: "VanhnaHub-${version}-win-${arch}.${ext}"
   target:
     - target: nsis
-      arch: [x64, arm64]
+      arch: [x64]
     - target: portable
       arch: [x64]
 
@@ -27,9 +35,15 @@ nsis:
   allowToChangeInstallationDirectory: true
   perMachine: false
   shortcutName: Vanhna Hub
+  artifactName: "VanhnaHub-${version}-win-setup-${arch}.${ext}"
+  differentialPackage: false
+
+portable:
+  artifactName: "VanhnaHub-${version}-win-portable-${arch}.${ext}"
 
 mac:
   icon: public/icons/icon-512.png
+  artifactName: "VanhnaHub-${version}-mac-${arch}.${ext}"
   category: public.app-category.productivity
   extendInfo:
     NSCameraUsageDescription: Vanhna Hub cần quyền Camera cho gương soi khẩu hình và nhận diện bàn tay trong VANHMICO.
@@ -40,6 +54,7 @@ mac:
 
 linux:
   icon: public/icons/icon-512.png
+  artifactName: "VanhnaHub-${version}-linux-${arch}.${ext}"
   category: Utility
   maintainer: "Nguyen Khac Viet Anh <vietanhnguyenkhac29@gmail.com>"
   syncDesktopName: true

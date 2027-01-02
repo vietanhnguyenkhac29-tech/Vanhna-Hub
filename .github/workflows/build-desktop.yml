@@ -24,16 +24,17 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run verify
-      - name: Build Windows installers
+      - name: Build Windows installers (x64 setup + portable)
         if: runner.os == 'Windows'
         run: npx electron-builder --config desktop/electron-builder.yml --win --publish never
-      - name: Build macOS DMG
+      - name: Build macOS DMG (arm64 + x64)
         if: runner.os == 'macOS'
         run: npx electron-builder --config desktop/electron-builder.yml --mac --publish never
-      - name: Build Linux AppImage & DEB
+      - name: Build Linux AppImage & DEB (x64)
         if: runner.os == 'Linux'
         run: npx electron-builder --config desktop/electron-builder.yml --linux --publish never
-      - uses: actions/upload-artifact@v4
+      - name: Upload desktop artifact
+        uses: actions/upload-artifact@v4
         with:
           name: vanhnahub-desktop-${{ matrix.os }}
           path: |
