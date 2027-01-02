@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { getAppById } from '../config/apps.registry';
+import { EcosystemApp, getAppById } from '../config/apps.registry';
 import { HubView, RouteState } from '../hooks/useHashRouter';
 import { ResolvedTheme } from '../services/storage';
 import { AppSwitcherMenu } from './AppSwitcherMenu';
@@ -7,11 +7,14 @@ import { Icon } from './Icons';
 
 interface TopbarProps {
   route: RouteState;
+  apps: EcosystemApp[];
   resolvedTheme: ResolvedTheme;
   splitMode: boolean;
+  focusMode: boolean;
   onCycleTheme: () => void;
   onOpenSearch: () => void;
   onToggleSplit: () => void;
+  onToggleFocus: () => void;
   onToggleLock: () => void;
   onOpenDrawer: () => void;
   onNavigateHome: () => void;
@@ -19,13 +22,23 @@ interface TopbarProps {
   onOpenView: (view: Exclude<HubView, 'home' | 'app'>) => void;
 }
 
+const THEME_LABELS: Record<ResolvedTheme, string> = {
+  linen: 'Sáng Ấm',
+  sepia: 'Giấy Sepia',
+  mist: 'Sương Xanh',
+  dusk: 'Hoàng Hôn Dịu'
+};
+
 export function Topbar({
   route,
+  apps,
   resolvedTheme,
   splitMode,
+  focusMode,
   onCycleTheme,
   onOpenSearch,
   onToggleSplit,
+  onToggleFocus,
   onToggleLock,
   onOpenDrawer,
   onNavigateHome,
@@ -36,19 +49,22 @@ export function Topbar({
 
   const activeApp = route.view === 'app' && route.appId ? getAppById(route.appId) : null;
   let contextLabel = 'Trang chủ';
-  if (splitMode) contextLabel = 'Chế độ chia đôi màn hình';
+  if (splitMode) contextLabel = 'Chia đôi màn hình';
   else if (activeApp) contextLabel = activeApp.name;
   else if (route.view === 'storage') contextLabel = 'Dung lượng & Sao lưu';
   else if (route.view === 'settings') contextLabel = 'Cài đặt';
   else if (route.view === 'install') contextLabel = 'Cài đặt đa thiết bị';
 
-  const themeIcon = resolvedTheme === 'dusk' ? 'moon' : resolvedTheme === 'sepia' ? 'bookOpen' : 'sun';
-  const themeTitle =
+  const themeIcon =
     resolvedTheme === 'dusk'
-      ? 'Đang dùng Hoàng Hôn Dịu — bấm để đổi chế độ sáng'
+      ? 'moon'
       : resolvedTheme === 'sepia'
-        ? 'Đang dùng Giấy Sepia — bấm để đổi chế độ sáng'
-        : 'Đang dùng Sáng Ấm — bấm để đổi chế độ sáng';
+        ? 'bookOpen'
+        : resolvedTheme === 'mist'
+          ? 'droplet'
+          : 'sun';
+  const themeTitle = `Đang dùng ${THEME_LABELS[resolvedTheme]} — bấm để chuyển giao diện`;
+  const inWorkspace = splitMode || route.view === 'app';
 
   return (
     <header className="topbar">
@@ -83,10 +99,10 @@ export function Topbar({
         type="button"
         className="search-trigger hide-xs"
         onClick={onOpenSearch}
-        aria-label="Tìm nhanh ứng dụng và công cụ (Ctrl+K)"
+        aria-label="Tìm nhanh ứng dụng, công cụ và lệnh (Ctrl+K)"
       >
         <Icon name="search" size={18} />
-        <span className="search-trigger-text">Tìm ứng dụng, VietQR, phát âm, nén ảnh...</span>
+        <span className="search-trigger-text">Tìm ứng dụng, công cụ hoặc lệnh nhanh...</span>
         <span className="kbd">Ctrl K</span>
       </button>
 
@@ -100,6 +116,18 @@ export function Topbar({
         >
           <Icon name="search" size={20} />
         </button>
+
+        {inWorkspace && (
+          <button
+            type="button"
+            className={`icon-btn hide-xs ${focusMode ? 'active' : ''}`}
+            onClick={onToggleFocus}
+            aria-label="Chế độ tập trung toàn màn hình"
+            title="Chế độ tập trung (Alt+F)"
+          >
+            <Icon name="maximize" size={18} />
+          </button>
+        )}
 
         <button
           type="button"
@@ -146,6 +174,7 @@ export function Topbar({
 
           <AppSwitcherMenu
             open={switcherOpen}
+            apps={apps}
             onClose={() => setSwitcherOpen(false)}
             onNavigateHome={onNavigateHome}
             onOpenApp={onOpenApp}

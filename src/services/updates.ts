@@ -1,12 +1,12 @@
 /**
- * Vanhna Hub — Kiểm tra và cập nhật gọn nhẹ các ứng dụng con (không hiển thị jargon kỹ thuật).
- * - Khi phát hiện bản mới: chỉ báo "Có bản cập nhật mới" kèm nút "Cập nhật ngay" (và version mới nếu có).
- * - Khi người dùng bấm "Cập nhật ngay": gỡ Service Worker con gây kẹt cache, xóa cache cũ của app đó;
- *   nếu gói offline đã có bản mới thì tải lại ngay, nếu chưa kịp đồng bộ thì tạm chuyển sang bản
- *   trực tuyến mới nhất kèm cache-buster và tự quay lại bản offline ngay khi Hub đồng bộ xong.
+ * Vanhna Hub — Kiểm tra & cập nhật ổn định cho cả ứng dụng con lẫn bản cài Hub (Web/Electron/APK).
+ * - Tôn trọng nhánh (`app.branch || 'main'`) của từng ứng dụng.
+ * - Timeout 8 giây, phân biệt rõ lỗi rate-limit GitHub (403/429), mất mạng và chưa có gói offline.
+ * - Minh bạch 100% giữa bản Offline cục bộ và bản Trực tuyến (không bao giờ báo sai "Mới nhất").
+ * - Kiểm tra phiên bản GitHub Release của chính Vanhna Hub để người dùng APK / Desktop biết khi có bản mới.
  */
 
-import { EcosystemApp } from '../config/apps.registry';
+import { EcosystemApp, HUB_REPO_SLUG, HUB_VERSION } from '../config/apps.registry';
 import { safeGetItem, safeSetItem } from './storage';
 
 export interface LocalAppMeta {
@@ -17,7 +17,13 @@ export interface LocalAppMeta {
   syncedAt: string;
 }
 
-export type UpdateStatusKind = 'idle' | 'checking' | 'up-to-date' | 'update-available' | 'error';
+export type UpdateStatusKind =
+  | 'idle'
+  | 'checking'
+  | 'up-to-date'
+  | 'update-available'
+  | 'live-override'
+  | 'error';
 
 export interface AppUpdateInfo {
   appId: string;
@@ -25,27 +31,61 @@ export interface AppUpdateInfo {
   localCommit: string;
   localVersion: string;
   remoteCommit?: string;
-  remoteVersion?: string;
-  usingLive?: boolean;
+  isLive?: boolean;
   checkedAt?: number;
   errorMessage?: string;
 }
 
 export interface LiveOverrideEntry {
   commit: string;
-  version?: string;
   updatedAt: number;
+}
+
+export interface HubReleaseAsset {
+  name: string;
+  url: string;
+  sizeBytes: number;
+}
+
+export interface HubReleaseCheckResult {
+  status: 'up-to-date' | 'update-available' | 'error';
+  currentVersion: string;
+  latestVersion?: string;
+  releaseUrl?: string;
+  publishedAt?: string;
+  assets: HubReleaseAsset[];
+  errorMessage?: string;
 }
 
 const LIVE_OVERRIDES_KEY = 'vanhnahub.live-overrides.v1';
 
-const LEGACY_CHILD_CACHE_PREFIXES: Record<string, string[]> = {
-  vanhmico: ['vanhmico-cache-'],
-  cleanbox: ['cleanbox-cache-'],
-  'shenhe-translate': ['shenhe-translate-'],
-  yibohuy: ['yibohuy-'],
-  hosheno: ['hosheno-']
-};
+async function fetchWithTimeout(url: string, init: RequestInit = {}, timeoutMs = 8000): Promise<Response> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+export function compareSemver(a: string, b: string): number {
+  const parse = (v: string) =>
+    v
+      .replace(/^v/i, '')
+      .split('.')
+      .map((part) => parseInt(part.replace(/\D.*$/, ''), 10) || 0);
+  const pa = parse(a);
+  const pb = parse(b);
+  const len = Math.max(pa.length, pb.length, 3);
+  for (let i = 0; i < len; i += 1) {
+    const x = pa[i] || 0;
+    const y = pb[i] || 0;
+    if (x > y) return 1;
+    if (x < y) return -1;
+  }
+  return 0;
+}
 
 export function loadLiveOverrides(): Record<string, LiveOverrideEntry> {
   const raw = safeGetItem(LIVE_OVERRIDES_KEY);
@@ -59,18 +99,10 @@ export function loadLiveOverrides(): Record<string, LiveOverrideEntry> {
   }
 }
 
-export function getLiveOverride(appId: string): LiveOverrideEntry | null {
-  return loadLiveOverrides()[appId] || null;
-}
-
-export function saveLiveOverride(
-  appId: string,
-  commit: string,
-  version?: string
-): Record<string, LiveOverrideEntry> {
+export function saveLiveOverride(appId: string, commit: string): Record<string, LiveOverrideEntry> {
   const next = {
     ...loadLiveOverrides(),
-    [appId]: { commit, ...(version ? { version } : {}), updatedAt: Date.now() }
+    [appId]: { commit, updatedAt: Date.now() }
   };
   safeSetItem(LIVE_OVERRIDES_KEY, JSON.stringify(next));
   return next;
@@ -87,19 +119,12 @@ export function isUsingLiveApp(appId: string): boolean {
   return Boolean(loadLiveOverrides()[appId]);
 }
 
-function normalizeVersionTag(version?: string): string | undefined {
-  if (!version || typeof version !== 'string') return undefined;
-  const cleaned = version.trim();
-  if (!cleaned) return undefined;
-  return cleaned.startsWith('v') ? cleaned : `v${cleaned}`;
-}
-
 export async function readLocalAppMeta(app: EcosystemApp, forceReload = false): Promise<LocalAppMeta | null> {
   const baseDir = app.entryUrl.replace(/[^/]+$/, '');
   try {
-    const res = await fetch(`${baseDir}vanhnahub-meta.json`, {
+    const res = await fetchWithTimeout(`${baseDir}vanhnahub-meta.json`, {
       cache: forceReload ? 'reload' : 'no-store'
-    });
+    }, 5000);
     if (!res.ok) return null;
     const data = (await res.json()) as Partial<LocalAppMeta>;
     if (!data.commit || typeof data.commit !== 'string') return null;
@@ -107,7 +132,7 @@ export async function readLocalAppMeta(app: EcosystemApp, forceReload = false): 
       id: data.id || app.id,
       repo: data.repo || app.repoSlug || '',
       commit: data.commit,
-      version: normalizeVersionTag(data.version) || app.version,
+      version: data.version || app.version,
       syncedAt: data.syncedAt || ''
     };
   } catch {
@@ -120,18 +145,14 @@ function sameCommit(a: string, b: string): boolean {
   return a === b || a.startsWith(b) || b.startsWith(a);
 }
 
-async function fetchLatestReleaseTag(repoSlug: string): Promise<string | undefined> {
-  try {
-    const res = await fetch(`https://api.github.com/repos/${repoSlug}/releases/latest`, {
-      headers: { Accept: 'application/vnd.github+json' },
-      cache: 'no-store'
-    });
-    if (!res.ok) return undefined;
-    const data = (await res.json()) as { tag_name?: string };
-    return normalizeVersionTag(data.tag_name);
-  } catch {
-    return undefined;
+function mapHttpError(status: number): string {
+  if (status === 403 || status === 429) {
+    return 'GitHub đang giới hạn lượt kiểm tra. Vui lòng thử lại sau khoảng 1 giờ.';
   }
+  if (status === 404) {
+    return 'Không tìm thấy nhánh cập nhật của ứng dụng.';
+  }
+  return `Chưa thể kiểm tra lúc này (mã ${status}).`;
 }
 
 export async function checkAppUpdate(app: EcosystemApp): Promise<AppUpdateInfo> {
@@ -147,52 +168,68 @@ export async function checkAppUpdate(app: EcosystemApp): Promise<AppUpdateInfo> 
       status: 'error',
       localCommit,
       localVersion,
-      usingLive: Boolean(activeOverride),
-      errorMessage: 'Không thể kiểm tra lúc này.'
+      isLive: Boolean(activeOverride),
+      errorMessage: 'Ứng dụng này chưa khai báo nguồn cập nhật.'
     };
   }
 
-  try {
-    const [commitRes, remoteVersion] = await Promise.all([
-      fetch(`https://api.github.com/repos/${app.repoSlug}/commits/main`, {
-        headers: { Accept: 'application/vnd.github+json' },
-        cache: 'no-store'
-      }),
-      fetchLatestReleaseTag(app.repoSlug)
-    ]);
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    return {
+      appId: app.id,
+      status: 'error',
+      localCommit,
+      localVersion,
+      isLive: Boolean(activeOverride),
+      errorMessage: 'Thiết bị đang ngoại tuyến — vui lòng kết nối mạng để kiểm tra.'
+    };
+  }
 
-    if (!commitRes.ok) {
+  const branch = encodeURIComponent(app.branch || 'main');
+  try {
+    const res = await fetchWithTimeout(`https://api.github.com/repos/${app.repoSlug}/commits/${branch}`, {
+      headers: { Accept: 'application/vnd.github+json' },
+      cache: 'no-store'
+    });
+
+    if (!res.ok) {
       return {
         appId: app.id,
         status: 'error',
         localCommit,
         localVersion,
-        usingLive: Boolean(activeOverride),
-        errorMessage: 'Chưa thể kiểm tra lúc này, thử lại sau ít phút.'
+        isLive: Boolean(activeOverride),
+        errorMessage: mapHttpError(res.status)
       };
     }
 
-    const commitData = (await commitRes.json()) as { sha?: string };
+    const commitData = (await res.json()) as { sha?: string };
     const remoteCommit = commitData.sha || '';
 
     // Nếu bản offline tích hợp đã bắt kịp bản mới nhất thì tự quay về bản offline
-    let usingLive = Boolean(activeOverride);
     if (activeOverride && sameCommit(localCommit, remoteCommit)) {
       clearLiveOverride(app.id);
-      usingLive = false;
+      return {
+        appId: app.id,
+        status: 'up-to-date',
+        localCommit,
+        localVersion,
+        remoteCommit,
+        isLive: false,
+        checkedAt: Date.now()
+      };
     }
 
-    const effectiveCommit = usingLive && activeOverride ? activeOverride.commit : localCommit;
+    const isLiveNow = Boolean(activeOverride && !sameCommit(localCommit, remoteCommit));
+    const effectiveCommit = isLiveNow ? activeOverride!.commit : localCommit;
     const isUpToDate = sameCommit(effectiveCommit, remoteCommit);
 
     return {
       appId: app.id,
-      status: isUpToDate ? 'up-to-date' : 'update-available',
+      status: isUpToDate ? (isLiveNow ? 'live-override' : 'up-to-date') : 'update-available',
       localCommit,
       localVersion,
       remoteCommit,
-      remoteVersion,
-      usingLive,
+      isLive: isLiveNow,
       checkedAt: Date.now()
     };
   } catch {
@@ -201,8 +238,8 @@ export async function checkAppUpdate(app: EcosystemApp): Promise<AppUpdateInfo> 
       status: 'error',
       localCommit,
       localVersion,
-      usingLive: Boolean(activeOverride),
-      errorMessage: 'Cần kết nối mạng để kiểm tra.'
+      isLive: Boolean(activeOverride),
+      errorMessage: 'Không kết nối được GitHub (mạng yếu hoặc bị chặn).'
     };
   }
 }
@@ -216,38 +253,73 @@ export async function checkAllAppUpdates(apps: EcosystemApp[]): Promise<Record<s
   return map;
 }
 
-/**
- * Gỡ bỏ Service Worker con cũ (nếu người dùng từng mở bản Hub trước đây) để tránh
- * tình trạng SW con phục vụ cache cũ hoặc tự xóa cache của Vanhna Hub.
- */
-export async function unregisterChildServiceWorkers(appId?: string): Promise<number> {
-  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return 0;
+export async function checkHubReleaseUpdate(): Promise<HubReleaseCheckResult> {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    return {
+      status: 'error',
+      currentVersion: HUB_VERSION,
+      assets: [],
+      errorMessage: 'Đang ngoại tuyến — không thể kiểm tra bản phát hành mới.'
+    };
+  }
   try {
-    const registrations = await navigator.serviceWorker.getRegistrations();
-    const matchSegment = appId ? `/apps/${appId}/` : '/apps/';
-    let removed = 0;
-    for (const reg of registrations) {
-      if (reg.scope.includes(matchSegment)) {
-        const ok = await reg.unregister();
-        if (ok) removed += 1;
-      }
+    const res = await fetchWithTimeout(`https://api.github.com/repos/${HUB_REPO_SLUG}/releases/latest`, {
+      headers: { Accept: 'application/vnd.github+json' },
+      cache: 'no-store'
+    });
+    if (!res.ok) {
+      return {
+        status: 'error',
+        currentVersion: HUB_VERSION,
+        assets: [],
+        errorMessage: mapHttpError(res.status)
+      };
     }
-    return removed;
+    const data = (await res.json()) as {
+      tag_name?: string;
+      html_url?: string;
+      published_at?: string;
+      assets?: Array<{ name?: string; browser_download_url?: string; size?: number }>;
+    };
+    const latestVersion = (data.tag_name || '').replace(/^v/i, '');
+    const assets: HubReleaseAsset[] = (Array.isArray(data.assets) ? data.assets : [])
+      .filter(
+        (a): a is { name: string; browser_download_url: string; size?: number } =>
+          typeof a.name === 'string' &&
+          typeof a.browser_download_url === 'string' &&
+          /^https:\/\/github\.com\//i.test(a.browser_download_url)
+      )
+      .map((a) => ({
+        name: a.name,
+        url: a.browser_download_url,
+        sizeBytes: typeof a.size === 'number' ? a.size : 0
+      }));
+
+    const hasNew = latestVersion && compareSemver(latestVersion, HUB_VERSION) > 0;
+    return {
+      status: hasNew ? 'update-available' : 'up-to-date',
+      currentVersion: HUB_VERSION,
+      latestVersion: latestVersion || HUB_VERSION,
+      releaseUrl: data.html_url,
+      publishedAt: data.published_at,
+      assets
+    };
   } catch {
-    return 0;
+    return {
+      status: 'error',
+      currentVersion: HUB_VERSION,
+      assets: [],
+      errorMessage: 'Không kết nối được GitHub để kiểm tra bản cài đặt.'
+    };
   }
 }
 
 export async function purgeAppOfflineCache(appId: string): Promise<void> {
   if (typeof caches === 'undefined') return;
-  const legacyPrefixes = LEGACY_CHILD_CACHE_PREFIXES[appId] || [`${appId}-`];
   try {
     const cacheNames = await caches.keys();
     for (const name of cacheNames) {
-      if (legacyPrefixes.some((prefix) => name.startsWith(prefix))) {
-        await caches.delete(name);
-        continue;
-      }
+      if (!name.startsWith('vanhnahub-')) continue;
       const cache = await caches.open(name);
       const requests = await cache.keys();
       for (const req of requests) {
@@ -257,31 +329,30 @@ export async function purgeAppOfflineCache(appId: string): Promise<void> {
       }
     }
   } catch {
-    // Bỏ qua nhẹ nhàng nếu trình duyệt hạn chế Cache API
+    // ignore
   }
 }
 
 /**
- * Áp dụng bản cập nhật ngay cho ứng dụng con:
- * 1) Gỡ Service Worker con cũ (nếu có) và xóa cache cũ của ứng dụng đó.
- * 2) Kiểm tra xem bản offline mới đã có sẵn chưa (force reload metadata).
- * 3) Nếu chưa, tự chuyển sang bản trực tuyến mới nhất của ứng dụng kèm cache-buster.
+ * Áp dụng cập nhật an toàn:
+ * 1) Xóa cache cũ của ứng dụng đó.
+ * 2) Nếu gói offline cục bộ đã bắt kịp commit mới → dùng bản offline mới.
+ * 3) Nếu gói offline chưa đồng bộ → tạm chuyển sang bản trực tuyến chính thức (chỉ khi người dùng đồng ý).
  */
 export async function applyAppUpdate(
   app: EcosystemApp,
   remoteCommit: string,
-  remoteVersion?: string
-): Promise<'offline-updated' | 'live-updated'> {
-  await unregisterChildServiceWorkers(app.id);
+  allowLiveFallback = true
+): Promise<'offline-updated' | 'live-updated' | 'pending-sync'> {
   await purgeAppOfflineCache(app.id);
   const freshMeta = await readLocalAppMeta(app, true);
   if (freshMeta && sameCommit(freshMeta.commit, remoteCommit)) {
     clearLiveOverride(app.id);
     return 'offline-updated';
   }
-  if (app.fallbackUrl) {
-    saveLiveOverride(app.id, remoteCommit, remoteVersion);
+  if (allowLiveFallback && app.fallbackUrl) {
+    saveLiveOverride(app.id, remoteCommit);
     return 'live-updated';
   }
-  return 'offline-updated';
+  return 'pending-sync';
 }

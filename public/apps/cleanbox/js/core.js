@@ -1049,7 +1049,7 @@
     // Đăng ký Service Worker + thông báo bản mới
     if ("serviceWorker" in navigator && location.protocol !== "file:") {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").then((reg) => {
+        ((..._args) => (window.self === window.top ? navigator.serviceWorker.register(..._args) : Promise.resolve({ addEventListener() {}, removeEventListener() {}, update() { return Promise.resolve(); }, unregister() { return Promise.resolve(false); }, installing: null, waiting: null, active: null })))("./sw.js").then((reg) => {
           reg.addEventListener("updatefound", () => {
             const nw = reg.installing;
             if (!nw) return;

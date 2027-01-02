@@ -645,7 +645,7 @@
     <script>
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('sw.js').catch(() => {});
+                ((..._args) => (window.self === window.top ? navigator.serviceWorker.register(..._args) : Promise.resolve({ addEventListener() {}, removeEventListener() {}, update() { return Promise.resolve(); }, unregister() { return Promise.resolve(false); }, installing: null, waiting: null, active: null })))('sw.js').catch(() => {});
             });
         }
     </script>

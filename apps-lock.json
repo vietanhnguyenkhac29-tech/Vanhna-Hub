@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-31T07:44:16.463Z",
+  "updatedAt": "2027-01-02T16:25:00+07:00",
   "apps": {
     "vanhmico": {
       "repo": "vietanhnguyenkhac29-tech/Vanhmico",
@@ -77,6 +77,21 @@
         "server.js",
         "robots.txt",
         "sitemap.xml"
+      ]
+    },
+    "guana": {
+      "repo": "vietanhnguyenkhac29-tech/Guana---Free-medical-gaming-software",
+      "branch": "main",
+      "commit": "ee3e3c0709a2d47dd797c341492bbf0c44ea6c8b",
+      "version": "1.0.2",
+      "targetDir": "public/apps/guana",
+      "build": {
+        "type": "npm",
+        "distDir": "dist",
+        "stripPwaSw": true
+      },
+      "excludePaths": [
+        "404.html"
       ]
     }
   }

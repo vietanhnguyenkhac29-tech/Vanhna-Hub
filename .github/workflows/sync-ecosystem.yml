@@ -48,6 +48,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add apps-lock.json public/apps/
-          git commit -m "chore(sync): update bundled ecosystem apps from upstream"
+          git add apps-lock.json public/apps/ public/sw.js
+          git commit -m "chore(sync): update bundled ecosystem apps and bump offline cache"
           git push origin main

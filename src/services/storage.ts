@@ -1,12 +1,12 @@
 /**
- * Vanhna Hub — Quản lý lưu trữ cục bộ an toàn & đo dung lượng thực tế (Local-first)
+ * Vanhna Hub — Quản lý lưu trữ cục bộ an toàn & đo dung lượng động theo INSTALLED_APPS (Local-first).
  * Không dùng bất kỳ máy chủ ngoài nào.
  */
 
-import { getDefaultPinnedKeys } from '../config/apps.registry';
+import { getDefaultPinnedKeys, INSTALLED_APPS, matchesAppStorageKey, WorkspaceMode } from '../config/apps.registry';
 
-export type ThemeChoice = 'linen' | 'sepia' | 'dusk' | 'auto';
-export type ResolvedTheme = 'linen' | 'sepia' | 'dusk';
+export type ThemeChoice = 'linen' | 'sepia' | 'mist' | 'dusk' | 'auto';
+export type ResolvedTheme = 'linen' | 'sepia' | 'mist' | 'dusk';
 export type DensityChoice = 'airy' | 'cozy';
 export type FontScaleChoice = 'normal' | 'large' | 'xlarge';
 
@@ -16,12 +16,18 @@ export interface HubSettings {
   density: DensityChoice;
   fontScale: FontScaleChoice;
   reduceMotion: boolean;
+  highContrast: boolean;
   showPlannedSection: boolean;
   syncThemeToApps: boolean;
+  workspaceMode: WorkspaceMode;
+  appOrder: string[];
+  hiddenAppIds: string[];
   pinnedKeys: string[];
   lockPinHash: string | null;
   lockPinSalt: string | null;
   lastBackupAt: string | null;
+  backupSnoozeUntil: number | null;
+  onboardingDismissed: boolean;
 }
 
 export interface ActivityEntry {
@@ -33,22 +39,38 @@ export interface ActivityEntry {
   timestamp: number;
 }
 
+export interface AppStorageStat {
+  appId: string;
+  name: string;
+  localBytes: number;
+  idbBytes: number;
+  keyCount: number;
+  itemCount: number;
+}
+
 export interface StorageBreakdown {
   supported: boolean;
   quotaBytes: number;
   usageBytes: number;
   hubBytes: number;
-  vanhmicoLocalBytes: number;
-  vanhmicoIdbBytes: number;
-  cleanboxLocalBytes: number;
+  totalUserBytes: number;
   cacheBytes: number;
   customAacCardCount: number;
   cleanboxNoteCount: number;
+  apps: Record<string, AppStorageStat>;
 }
 
 export const HUB_SETTINGS_KEY = 'vanhnahub.settings.v1';
 export const HUB_ACTIVITY_KEY = 'vanhnahub.activity.v1';
-const MAX_ACTIVITY = 8;
+export const MAX_PINNED_SHORTCUTS = 12;
+const MAX_ACTIVITY = 10;
+
+export const THEME_META_COLORS: Record<ResolvedTheme, string> = {
+  linen: '#f5f2eb',
+  sepia: '#f1e8d4',
+  mist: '#eef3f5',
+  dusk: '#1c2321'
+};
 
 export const DEFAULT_HUB_SETTINGS: HubSettings = {
   displayName: '',
@@ -56,12 +78,18 @@ export const DEFAULT_HUB_SETTINGS: HubSettings = {
   density: 'airy',
   fontScale: 'normal',
   reduceMotion: false,
+  highContrast: false,
   showPlannedSection: true,
   syncThemeToApps: true,
+  workspaceMode: 'all',
+  appOrder: INSTALLED_APPS.map((a) => a.id),
+  hiddenAppIds: [],
   pinnedKeys: getDefaultPinnedKeys(),
   lockPinHash: null,
   lockPinSalt: null,
-  lastBackupAt: null
+  lastBackupAt: null,
+  backupSnoozeUntil: null,
+  onboardingDismissed: false
 };
 
 export function safeGetItem(key: string): string | null {
@@ -90,9 +118,19 @@ export function safeRemoveItem(key: string): boolean {
   }
 }
 
+function isValidTheme(v: unknown): v is ThemeChoice {
+  return v === 'linen' || v === 'sepia' || v === 'mist' || v === 'dusk' || v === 'auto';
+}
+
+function isValidWorkspaceMode(v: unknown): v is WorkspaceMode {
+  return v === 'all' || v === 'work' || v === 'family';
+}
+
 export function sanitizeHubSettings(raw: unknown): HubSettings {
   const base: HubSettings = {
     ...DEFAULT_HUB_SETTINGS,
+    appOrder: [...DEFAULT_HUB_SETTINGS.appOrder],
+    hiddenAppIds: [],
     pinnedKeys: [...DEFAULT_HUB_SETTINGS.pinnedKeys]
   };
   if (!raw || typeof raw !== 'object') return base;
@@ -101,22 +139,49 @@ export function sanitizeHubSettings(raw: unknown): HubSettings {
   if (typeof obj.displayName === 'string') {
     base.displayName = obj.displayName.trim().slice(0, 48);
   }
-  if (obj.theme === 'linen' || obj.theme === 'sepia' || obj.theme === 'dusk' || obj.theme === 'auto') {
-    base.theme = obj.theme;
-  }
-  if (obj.density === 'airy' || obj.density === 'cozy') {
-    base.density = obj.density;
-  }
+  if (isValidTheme(obj.theme)) base.theme = obj.theme;
+  if (obj.density === 'airy' || obj.density === 'cozy') base.density = obj.density;
   if (obj.fontScale === 'normal' || obj.fontScale === 'large' || obj.fontScale === 'xlarge') {
     base.fontScale = obj.fontScale;
   }
   if (typeof obj.reduceMotion === 'boolean') base.reduceMotion = obj.reduceMotion;
+  if (typeof obj.highContrast === 'boolean') base.highContrast = obj.highContrast;
   if (typeof obj.showPlannedSection === 'boolean') base.showPlannedSection = obj.showPlannedSection;
   if (typeof obj.syncThemeToApps === 'boolean') base.syncThemeToApps = obj.syncThemeToApps;
+  if (isValidWorkspaceMode(obj.workspaceMode)) base.workspaceMode = obj.workspaceMode;
+  if (typeof obj.onboardingDismissed === 'boolean') base.onboardingDismissed = obj.onboardingDismissed;
+
+  if (Array.isArray(obj.appOrder)) {
+    const validIds = new Set(INSTALLED_APPS.map((a) => a.id));
+    const filtered = obj.appOrder.filter(
+      (id): id is string => typeof id === 'string' && validIds.has(id)
+    );
+    const dedup = Array.from(new Set(filtered));
+    for (const app of INSTALLED_APPS) {
+      if (!dedup.includes(app.id)) dedup.push(app.id);
+    }
+    base.appOrder = dedup;
+  }
+
+  if (Array.isArray(obj.hiddenAppIds)) {
+    const validIds = new Set(INSTALLED_APPS.map((a) => a.id));
+    base.hiddenAppIds = Array.from(
+      new Set(obj.hiddenAppIds.filter((id): id is string => typeof id === 'string' && validIds.has(id)))
+    );
+    // Đảm bảo luôn hiển thị ít nhất 1 ứng dụng
+    if (base.hiddenAppIds.length >= INSTALLED_APPS.length) {
+      base.hiddenAppIds = [];
+    }
+  }
+
   if (Array.isArray(obj.pinnedKeys)) {
-    base.pinnedKeys = obj.pinnedKeys
-      .filter((item): item is string => typeof item === 'string' && item.length > 0 && item.length <= 80)
-      .slice(0, 12);
+    base.pinnedKeys = Array.from(
+      new Set(
+        obj.pinnedKeys.filter(
+          (item): item is string => typeof item === 'string' && item.length > 0 && item.length <= 80
+        )
+      )
+    ).slice(0, MAX_PINNED_SHORTCUTS);
   }
   if (typeof obj.lockPinHash === 'string' && /^[0-9a-f]{64}$/i.test(obj.lockPinHash)) {
     base.lockPinHash = obj.lockPinHash;
@@ -126,6 +191,9 @@ export function sanitizeHubSettings(raw: unknown): HubSettings {
   }
   if (typeof obj.lastBackupAt === 'string' && !Number.isNaN(Date.parse(obj.lastBackupAt))) {
     base.lastBackupAt = obj.lastBackupAt;
+  }
+  if (typeof obj.backupSnoozeUntil === 'number' && Number.isFinite(obj.backupSnoozeUntil)) {
+    base.backupSnoozeUntil = obj.backupSnoozeUntil;
   }
 
   return base;
@@ -164,16 +232,20 @@ export function applyVisualPreferences(settings: HubSettings): ResolvedTheme {
   root.setAttribute('data-theme', resolved);
   root.setAttribute('data-density', settings.density);
   root.setAttribute('data-font-scale', settings.fontScale);
+  root.style.colorScheme = resolved === 'dusk' ? 'dark' : 'light';
   if (settings.reduceMotion) root.setAttribute('data-reduce-motion', 'true');
   else root.removeAttribute('data-reduce-motion');
+  if (settings.highContrast) root.setAttribute('data-contrast', 'high');
+  else root.removeAttribute('data-contrast');
 
-  const metaColors: Record<ResolvedTheme, string> = {
-    linen: '#f6f4ef',
-    sepia: '#f2ead8',
-    dusk: '#232a27'
-  };
+  const metaColor = THEME_META_COLORS[resolved];
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', metaColors[resolved]);
+  if (meta) meta.setAttribute('content', metaColor);
+  try {
+    window.vanhnahubDesktop?.setThemeBackground?.(metaColor);
+  } catch {
+    // ignore
+  }
   return resolved;
 }
 
@@ -231,35 +303,36 @@ export function estimateStringBytes(str: string): number {
   return str.length * 2;
 }
 
-function measureLocalStorageBucket(predicate: (key: string) => boolean): number {
+function measureLocalStorageBucket(predicate: (key: string) => boolean): { bytes: number; count: number } {
   let bytes = 0;
+  let count = 0;
   try {
     for (let i = 0; i < window.localStorage.length; i += 1) {
       const key = window.localStorage.key(i);
       if (!key || !predicate(key)) continue;
       const val = window.localStorage.getItem(key) || '';
       bytes += estimateStringBytes(key) + estimateStringBytes(val);
+      count += 1;
     }
   } catch {
-    return 0;
+    return { bytes: 0, count: 0 };
   }
-  return bytes;
+  return { bytes, count };
 }
 
-export async function readVanhmicoCustomCards(): Promise<unknown[]> {
+export async function readIndexedDbStore(dbName: string, storeName: string): Promise<unknown[]> {
   if (typeof window === 'undefined' || !('indexedDB' in window)) return [];
   return new Promise((resolve) => {
     let settled = false;
-    const finish = (cards: unknown[]) => {
+    const finish = (rows: unknown[]) => {
       if (!settled) {
         settled = true;
-        resolve(cards);
+        resolve(rows);
       }
     };
     try {
-      const req = window.indexedDB.open('vanhmico_aac_db');
+      const req = window.indexedDB.open(dbName);
       req.onupgradeneeded = () => {
-        // Nếu DB chưa tồn tại thì đóng và trả mảng rỗng, không tạo store rác
         try {
           req.transaction?.abort();
         } catch {
@@ -270,14 +343,14 @@ export async function readVanhmicoCustomCards(): Promise<unknown[]> {
       req.onerror = () => finish([]);
       req.onsuccess = () => {
         const db = req.result;
-        if (!db.objectStoreNames.contains('custom_cards')) {
+        if (!db.objectStoreNames.contains(storeName)) {
           db.close();
           finish([]);
           return;
         }
         try {
-          const tx = db.transaction('custom_cards', 'readonly');
-          const store = tx.objectStore('custom_cards');
+          const tx = db.transaction(storeName, 'readonly');
+          const store = tx.objectStore(storeName);
           const getReq = store.getAll();
           getReq.onsuccess = () => {
             const list = Array.isArray(getReq.result) ? getReq.result : [];
@@ -299,6 +372,10 @@ export async function readVanhmicoCustomCards(): Promise<unknown[]> {
   });
 }
 
+export async function readVanhmicoCustomCards(): Promise<unknown[]> {
+  return readIndexedDbStore('vanhmico_aac_db', 'custom_cards');
+}
+
 function countCleanboxNotes(): number {
   const raw = safeGetItem('cleanbox-quick-note');
   if (!raw) return 0;
@@ -313,18 +390,41 @@ function countCleanboxNotes(): number {
 }
 
 export async function measureStorageBreakdown(): Promise<StorageBreakdown> {
-  const hubBytes = measureLocalStorageBucket((k) => k.startsWith('vanhnahub.'));
-  const vanhmicoLocalBytes = measureLocalStorageBucket((k) => k.startsWith('vanhmico.'));
-  const cleanboxLocalBytes = measureLocalStorageBucket(
-    (k) => k.startsWith('cleanbox-') || k.startsWith('cb-')
-  );
+  const hubBucket = measureLocalStorageBucket((k) => k.startsWith('vanhnahub.'));
+  const apps: Record<string, AppStorageStat> = {};
 
-  const cards = await readVanhmicoCustomCards();
-  let vanhmicoIdbBytes = 0;
-  try {
-    vanhmicoIdbBytes = estimateStringBytes(JSON.stringify(cards));
-  } catch {
-    vanhmicoIdbBytes = 0;
+  let totalAppLocal = 0;
+  let totalAppIdb = 0;
+  let customAacCardCount = 0;
+
+  for (const app of INSTALLED_APPS) {
+    const local = measureLocalStorageBucket((k) => matchesAppStorageKey(app, k));
+    let idbBytes = 0;
+    let itemCount = 0;
+
+    for (const dbSpec of app.storageKeys.indexedDbs) {
+      const rows = await readIndexedDbStore(dbSpec.name, dbSpec.store);
+      itemCount += rows.length;
+      if (dbSpec.name === 'vanhmico_aac_db' && dbSpec.store === 'custom_cards') {
+        customAacCardCount = rows.length;
+      }
+      try {
+        idbBytes += estimateStringBytes(JSON.stringify(rows));
+      } catch {
+        // ignore
+      }
+    }
+
+    apps[app.id] = {
+      appId: app.id,
+      name: app.name,
+      localBytes: local.bytes,
+      idbBytes,
+      keyCount: local.count,
+      itemCount
+    };
+    totalAppLocal += local.bytes;
+    totalAppIdb += idbBytes;
   }
 
   let supported = false;
@@ -342,28 +442,32 @@ export async function measureStorageBreakdown(): Promise<StorageBreakdown> {
     }
   }
 
-  const totalLocal = hubBytes + vanhmicoLocalBytes + vanhmicoIdbBytes + cleanboxLocalBytes;
-  const cacheBytes = Math.max(0, usageBytes - vanhmicoIdbBytes);
+  const totalUserBytes = hubBucket.bytes + totalAppLocal + totalAppIdb;
+  const cacheBytes = Math.max(0, usageBytes - totalAppIdb);
 
   return {
     supported,
     quotaBytes,
-    usageBytes: Math.max(usageBytes, totalLocal),
-    hubBytes,
-    vanhmicoLocalBytes,
-    vanhmicoIdbBytes,
-    cleanboxLocalBytes,
+    usageBytes: Math.max(usageBytes, totalUserBytes),
+    hubBytes: hubBucket.bytes,
+    totalUserBytes,
     cacheBytes,
-    customAacCardCount: cards.length,
-    cleanboxNoteCount: countCleanboxNotes()
+    customAacCardCount,
+    cleanboxNoteCount: countCleanboxNotes(),
+    apps
   };
 }
 
+/**
+ * Chỉ dọn các bộ đệm Cache Storage thuộc Vanhna Hub (`vanhnahub-*`)
+ * để tuyệt đối không làm hỏng dữ liệu cục bộ hay cache của ứng dụng khác cùng origin.
+ */
 export async function clearOfflineCachesOnly(): Promise<number> {
   if (typeof caches === 'undefined') return 0;
   const keys = await caches.keys();
   let removed = 0;
   for (const key of keys) {
+    if (!key.startsWith('vanhnahub-')) continue;
     if (await caches.delete(key)) removed += 1;
   }
   return removed;

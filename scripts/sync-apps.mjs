@@ -1,10 +1,17 @@
 /**
- * Vanhna Hub — Script đồng bộ mã nguồn sạch của các ứng dụng con trong hệ sinh thái
+ * Vanhna Hub — Script đồng bộ mã nguồn sạch của toàn bộ ứng dụng con trong hệ sinh thái
  * từ GitHub về public/apps/<id>/ để chạy 100% cục bộ & cùng origin (offline-first).
  *
+ * Tự động:
+ * - Build npm (Vite/React...) nếu spec khai `build: { type: "npm" }`.
+ * - Tự nhận diện tag version semver mới nhất khi chạy `--latest`.
+ * - Thay thế `sw.js` của app con bằng stub tự hủy an toàn + guard đăng ký SW trong iframe.
+ * - Tự động nâng `CACHE_NAME` trong `public/sw.js` khi `--latest` cập nhật app để PWA làm mới cache.
+ *
  * Cách dùng:
- *   node scripts/sync-apps.mjs            # Đồng bộ theo đúng commit đã ghim trong apps-lock.json
- *   node scripts/sync-apps.mjs --latest   # Kéo nhánh main mới nhất, tự nhận diện tag version và cập nhật apps-lock.json
+ *   node scripts/sync-apps.mjs                # Đồng bộ đúng commit ghim trong apps-lock.json
+ *   node scripts/sync-apps.mjs --latest       # Kéo nhánh mới nhất và cập nhật apps-lock.json + sw.js
+ *   node scripts/sync-apps.mjs --only guana   # Chỉ đồng bộ 1 ứng dụng cụ thể
  */
 
 import fs from 'node:fs';
@@ -16,20 +23,34 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const LOCK_PATH = path.join(ROOT, 'apps-lock.json');
+const SW_PATH = path.join(ROOT, 'public', 'sw.js');
+
 const useLatest = process.argv.includes('--latest');
+const onlyIdx = process.argv.indexOf('--only');
+const onlyAppId = onlyIdx !== -1 ? process.argv[onlyIdx + 1] : null;
 
 const LEGACY_CHILD_CACHE_PREFIXES = {
   vanhmico: ['vanhmico-cache-'],
   cleanbox: ['cleanbox-cache-'],
   'shenhe-translate': ['shenhe-translate-'],
   yibohuy: ['yibohuy-'],
-  hosheno: ['hosheno-']
+  hosheno: ['hosheno-'],
+  guana: ['workbox-precache-']
 };
+
+const SW_GUARD_PREFIX =
+  '((..._args) => (window.self === window.top ? navigator.serviceWorker.register(..._args) : Promise.resolve({ addEventListener() {}, removeEventListener() {}, update() { return Promise.resolve(); }, unregister() { return Promise.resolve(false); }, installing: null, waiting: null, active: null })))(';
 
 function removeIfExists(target) {
   if (fs.existsSync(target)) {
     fs.rmSync(target, { recursive: true, force: true });
   }
+}
+
+function matchesExclude(name, rel, excludeSet) {
+  if (excludeSet.has(name) || excludeSet.has(rel)) return true;
+  if (excludeSet.has('workbox-*.js') && /^workbox-.*\.js$/i.test(name)) return true;
+  return false;
 }
 
 function copyRecursive(currentSrc, currentDest, rootSrc, excludeSet) {
@@ -42,7 +63,7 @@ function copyRecursive(currentSrc, currentDest, rootSrc, excludeSet) {
     const fullSrc = path.join(currentSrc, entry.name);
     const fullDest = path.join(currentDest, entry.name);
     const rel = path.relative(rootSrc, fullSrc).replace(/\\/g, '/');
-    if (excludeSet.has(entry.name) || excludeSet.has(rel)) {
+    if (matchesExclude(entry.name, rel, excludeSet)) {
       continue;
     }
     if (entry.isDirectory()) {
@@ -111,11 +132,28 @@ function resolveLatestTagVersion(repoUrl, fallbackVersion, cloneDir) {
   return fallbackVersion;
 }
 
-/**
- * Thay sw.js của ứng dụng con (khi đóng gói trong Hub) bằng worker tự hủy an toàn:
- * - Không chặn fetch để tránh kẹt bản cũ (Hub SW duy nhất quản lý cache offline-first).
- * - Chỉ xóa cache cũ của chính app con đó, tuyệt đối KHÔNG xóa cache của Vanhna Hub hay app khác.
- */
+function runNpmBuild(cloneDir) {
+  const isWin = process.platform === 'win32';
+  const execOpts = { cwd: cloneDir, stdio: 'inherit' };
+  console.log('  Đang cài đặt thư viện & build ứng dụng...');
+  if (isWin) {
+    const comspec = process.env.ComSpec || 'cmd.exe';
+    execFileSync(comspec, ['/d', '/s', '/c', 'npm ci --no-audit --no-fund'], execOpts);
+    execFileSync(comspec, ['/d', '/s', '/c', 'npm run build'], execOpts);
+  } else {
+    execFileSync('npm', ['ci', '--no-audit', '--no-fund'], execOpts);
+    execFileSync('npm', ['run', 'build'], execOpts);
+  }
+}
+
+function stripNestedPwaFromIndex(indexPath) {
+  if (!fs.existsSync(indexPath)) return;
+  let html = fs.readFileSync(indexPath, 'utf8');
+  html = html.replace(/<link\b[^>]*rel=["']manifest["'][^>]*>\s*/gi, '');
+  html = html.replace(/<script\b[^>]*id=["']vite-plugin-pwa:register-sw["'][^>]*><\/script>\s*/gi, '');
+  fs.writeFileSync(indexPath, html, 'utf8');
+}
+
 function neutralizeChildServiceWorker(destDir, appId) {
   const swPath = path.join(destDir, 'sw.js');
   if (!fs.existsSync(swPath)) return;
@@ -157,6 +195,52 @@ self.addEventListener('activate', (event) => {
   fs.writeFileSync(swPath, stub, 'utf8');
 }
 
+function guardNestedServiceWorkers(dir) {
+  let patchedCount = 0;
+  const walk = (cur) => {
+    for (const entry of fs.readdirSync(cur, { withFileTypes: true })) {
+      const full = path.join(cur, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+      } else if (/\.(html?|m?js)$/i.test(entry.name) && entry.name !== 'sw.js') {
+        const content = fs.readFileSync(full, 'utf8');
+        if (
+          !content.includes('navigator.serviceWorker.register(') ||
+          content.includes('window.self === window.top ? navigator.serviceWorker.register')
+        ) {
+          continue;
+        }
+        const updated = content.replace(/navigator\.serviceWorker\.register\(/g, SW_GUARD_PREFIX);
+        if (updated !== content) {
+          fs.writeFileSync(full, updated, 'utf8');
+          patchedCount += 1;
+        }
+      }
+    }
+  };
+  walk(dir);
+  if (patchedCount > 0) {
+    console.log(`  ✓ Đã bảo vệ ${patchedCount} tệp khỏi xung đột nested Service Worker`);
+  }
+}
+
+function bumpSwCacheStamp() {
+  if (!fs.existsSync(SW_PATH)) return;
+  const swText = fs.readFileSync(SW_PATH, 'utf8');
+  const stamp = new Date().toISOString().replace(/[-:TZ.]/g, '').slice(0, 12);
+  const updated = swText.replace(
+    /const CACHE_NAME = 'vanhnahub-shell-([^']+)';/,
+    (_m, current) => {
+      const base = current.replace(/-sync\d+$/, '');
+      return `const CACHE_NAME = 'vanhnahub-shell-${base}-sync${stamp}';`;
+    }
+  );
+  if (updated !== swText) {
+    fs.writeFileSync(SW_PATH, updated, 'utf8');
+    console.log(`  ✓ Đã nâng CACHE_NAME trong public/sw.js (sync${stamp})`);
+  }
+}
+
 function syncOneApp(appId, spec, tmpRoot) {
   const repoUrl = `https://github.com/${spec.repo}.git`;
   const cloneDir = path.join(tmpRoot, appId);
@@ -187,20 +271,34 @@ function syncOneApp(appId, spec, tmpRoot) {
     ? resolveLatestTagVersion(repoUrl, spec.version, cloneDir)
     : spec.version;
 
-  // Xóa thư mục đích cũ và copy lại bản sạch
-  removeIfExists(destDir);
-  const excludeSet = new Set((spec.excludePaths || []).map((p) => p.replace(/\\/g, '/')));
-  copyRecursive(cloneDir, destDir, cloneDir, excludeSet);
+  let copySrcDir = cloneDir;
+  const excludeList = [...(spec.excludePaths || [])];
+  if (spec.build && spec.build.type === 'npm') {
+    runNpmBuild(cloneDir);
+    copySrcDir = path.join(cloneDir, spec.build.distDir || 'dist');
+    if (!fs.existsSync(copySrcDir)) {
+      throw new Error(`Không tìm thấy thư mục build ${copySrcDir} cho ${appId}!`);
+    }
+    if (spec.build.stripPwaSw) {
+      excludeList.push('registerSW.js', 'sw.js', 'workbox-*.js', 'manifest.webmanifest');
+    }
+  }
 
-  // Kiểm tra file index.html tồn tại
-  if (!fs.existsSync(path.join(destDir, 'index.html'))) {
+  removeIfExists(destDir);
+  const excludeSet = new Set(excludeList.map((p) => p.replace(/\\/g, '/')));
+  copyRecursive(copySrcDir, destDir, copySrcDir, excludeSet);
+
+  const indexPath = path.join(destDir, 'index.html');
+  if (!fs.existsSync(indexPath)) {
     throw new Error(`Thiếu index.html sau khi đồng bộ ${appId}!`);
   }
 
-  // Vô hiệu hóa Service Worker riêng của app con để tránh xung đột cache trong Hub
+  if (spec.build && spec.build.stripPwaSw) {
+    stripNestedPwaFromIndex(indexPath);
+  }
   neutralizeChildServiceWorker(destDir, appId);
+  guardNestedServiceWorkers(destDir);
 
-  // Ghi metadata nhẹ phục vụ hiển thị & kiểm tra cập nhật trong Hub
   const meta = {
     id: appId,
     repo: spec.repo,
@@ -218,13 +316,20 @@ function main() {
   if (!fs.existsSync(LOCK_PATH)) {
     throw new Error('Không tìm thấy apps-lock.json');
   }
+  if (onlyIdx !== -1 && (!onlyAppId || onlyAppId.startsWith('--'))) {
+    throw new Error('Cờ --only cần kèm tên ứng dụng hợp lệ (vd: --only guana).');
+  }
 
   const lock = JSON.parse(fs.readFileSync(LOCK_PATH, 'utf8'));
+  if (onlyAppId && !Object.prototype.hasOwnProperty.call(lock.apps, onlyAppId)) {
+    throw new Error(`Không tìm thấy ứng dụng "${onlyAppId}" trong apps-lock.json`);
+  }
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'vanhnahub-sync-'));
 
   try {
     let changed = false;
     for (const [appId, spec] of Object.entries(lock.apps)) {
+      if (onlyAppId && appId !== onlyAppId) continue;
       const resolved = syncOneApp(appId, spec, tmpRoot);
       if (useLatest && (spec.commit !== resolved.commit || spec.version !== resolved.version)) {
         spec.commit = resolved.commit;
@@ -235,6 +340,7 @@ function main() {
     if (changed) {
       lock.updatedAt = new Date().toISOString();
       fs.writeFileSync(LOCK_PATH, JSON.stringify(lock, null, 2) + '\n', 'utf8');
+      bumpSwCacheStamp();
       console.log('\n✓ Đã cập nhật apps-lock.json');
     }
     console.log('\n🎉 Đồng bộ toàn bộ ứng dụng con thành công!');

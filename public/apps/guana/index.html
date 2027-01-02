@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#E1443E" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Guana" />
+    <meta name="description" content="Guana — Không gian 30 trò chơi luyện tập nhận thức, phản xạ và hơi thở nhẹ nhàng, dựa trên khoa học và hoàn toàn offline." />
+    <link rel="icon" type="image/png" href="./favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="shortcut icon" href="./favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <title>Guana — Không gian Game Y tế &amp; Nhận thức</title>
+    <script>
+      (function () {
+        try {
+          var th = localStorage.getItem('guana_theme_v1');
+          if (th && ['coral', 'ocean', 'forest', 'lavender', 'dark'].indexOf(th) !== -1) {
+            document.documentElement.setAttribute('data-theme', th);
+          }
+          var raw = localStorage.getItem('guana_prefs_v1');
+          if (raw) {
+            var p = JSON.parse(raw);
+            if (p && p.fontScale) document.documentElement.setAttribute('data-font-scale', p.fontScale);
+            if (p && p.reducedMotion) document.documentElement.setAttribute('data-reduced-motion', 'true');
+            if (p && p.highContrast) document.documentElement.setAttribute('data-high-contrast', 'true');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="./assets/index-BI7b6JUZ.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/vendor-BKKGEfeH.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-Re0AZMWc.css">
+  </head>
+  <body class="bg-calm-cream text-calm-ink antialiased selection:bg-calm-rose-soft selection:text-calm-rose-deep">
+    <div id="root"></div>
+  </body>
+</html>

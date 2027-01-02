@@ -1,4 +1,8 @@
+import { useState } from 'react';
+import { HUB_RELEASES_URL, HUB_VERSION } from '../config/apps.registry';
 import { detectPlatform, OsKind } from '../services/platform';
+import { formatBytes } from '../services/storage';
+import { checkHubReleaseUpdate, HubReleaseCheckResult } from '../services/updates';
 import { Icon } from './Icons';
 
 interface InstallGuideViewProps {
@@ -20,7 +24,7 @@ const OS_GUIDES: OsGuide[] = [
     title: 'Windows 10 / 11',
     subtitle: 'App Desktop Electron (.exe) hoặc PWA',
     steps: [
-      'Cài đặt tệp VanhnaHub-Setup.exe (Electron) để có cửa sổ riêng và quyền Camera/Mic ổn định.',
+      'Cài tệp VanhnaHub-Setup.exe (Electron) — cố định cổng nội bộ giúp lưu dữ liệu bền vững vĩnh viễn.',
       'Hoặc mở bằng Edge/Chrome → bấm biểu tượng “Cài đặt ứng dụng” trên thanh địa chỉ.'
     ]
   },
@@ -29,8 +33,8 @@ const OS_GUIDES: OsGuide[] = [
     title: 'macOS (Apple Silicon & Intel)',
     subtitle: 'Electron (.dmg) hoặc Safari Add to Dock',
     steps: [
-      'Tải bản .dmg từ GitHub Actions Release để dùng như ứng dụng gốc.',
-      'Hoặc mở bằng Safari → chọn Tệp (File) → Thêm vào Dock (Add to Dock).'
+      'Tải bản .dmg từ GitHub Releases để chạy như ứng dụng gốc.',
+      'Hoặc mở bằng Safari → Tệp (File) → Thêm vào Dock (Add to Dock).'
     ]
   },
   {
@@ -47,14 +51,14 @@ const OS_GUIDES: OsGuide[] = [
     title: 'Android & ChromeOS',
     subtitle: 'Capacitor (.apk) hoặc PWA',
     steps: [
-      'Cài tệp .apk từ bản phát hành Android (hỗ trợ đầy đủ vùng an toàn Android 15).',
-      'Hoặc mở bằng Chrome / Samsung Internet → Cài đặt ứng dụng.'
+      'Cài tệp .apk từ GitHub Releases (đủ quyền Camera/Mic/GPS cho mọi app con và vùng an toàn Android 15).',
+      'Khuyến nghị sao lưu .vanhnahub.json trước khi cài đè phiên bản APK lớn. Hoặc cài qua Chrome PWA để tự cập nhật.'
     ]
   },
   {
     id: 'ios',
     title: 'iPhone / iPad (iOS / iPadOS)',
-    subtitle: 'Safari PWA (Chạy Offline 100%)',
+    subtitle: 'Safari PWA (Hỗ trợ vùng an toàn Notch)',
     steps: [
       'Mở Vanhna Hub bằng trình duyệt Safari.',
       'Chạm nút Chia sẻ → chọn “Thêm vào Màn hình chính”.'
@@ -73,6 +77,17 @@ const OS_GUIDES: OsGuide[] = [
 
 export function InstallGuideView({ canInstallPwa, installed, onInstallPwa }: InstallGuideViewProps) {
   const platform = detectPlatform();
+  const [checking, setChecking] = useState(false);
+  const [release, setRelease] = useState<HubReleaseCheckResult | null>(null);
+
+  const handleCheckRelease = async () => {
+    setChecking(true);
+    try {
+      setRelease(await checkHubReleaseUpdate());
+    } finally {
+      setChecking(false);
+    }
+  };
 
   return (
     <div className="page-scroll">
@@ -81,19 +96,81 @@ export function InstallGuideView({ canInstallPwa, installed, onInstallPwa }: Ins
           <div>
             <h1 className="hero-title">Cài đặt trên mọi thiết bị</h1>
             <p className="hero-subtitle">
-              Thiết bị hiện tại được nhận diện là <strong>{platform.osLabel}</strong>
-              {platform.runtime !== 'web' ? ` (đang chạy dạng ${platform.runtime.toUpperCase()})` : ''}.
+              Đang chạy <strong>Vanhna Hub v{HUB_VERSION}</strong> trên <strong>{platform.osLabel}</strong>
+              {platform.runtime !== 'web' ? ` (${platform.runtime.toUpperCase()})` : ''}.
             </p>
           </div>
 
-          {canInstallPwa && !installed && (
-            <button type="button" className="btn btn-primary" onClick={() => void onInstallPwa()}>
-              <Icon name="download" size={17} />
-              <span>Cài ngay lên máy này</span>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            {canInstallPwa && !installed && (
+              <button type="button" className="btn btn-primary" onClick={() => void onInstallPwa()}>
+                <Icon name="download" size={17} />
+                <span>Cài ngay lên máy này</span>
+              </button>
+            )}
+            {installed && <span className="badge badge-ok">Đã cài đặt</span>}
+            <button
+              type="button"
+              className="btn btn-surface btn-sm"
+              disabled={checking}
+              onClick={() => void handleCheckRelease()}
+            >
+              <Icon name="refresh" size={15} />
+              <span>{checking ? 'Đang kiểm tra...' : 'Kiểm tra bản phát hành'}</span>
             </button>
-          )}
-          {installed && <span className="badge badge-ok">Đã cài đặt</span>}
+          </div>
         </header>
+
+        {/* Live GitHub Release Asset List (on demand) */}
+        {release && (
+          <section className="card">
+            <div className="section-header">
+              <div>
+                <h2 className="section-title">
+                  {release.status === 'update-available'
+                    ? `Có bản mới: v${release.latestVersion}`
+                    : release.status === 'up-to-date'
+                      ? `Bạn đang dùng bản mới nhất (v${HUB_VERSION})`
+                      : 'Chưa thể kiểm tra bản phát hành'}
+                </h2>
+                {release.errorMessage && <p className="section-hint">{release.errorMessage}</p>}
+              </div>
+              <a
+                href={release.releaseUrl || HUB_RELEASES_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-surface btn-sm"
+              >
+                <span>Trang GitHub Releases</span>
+                <Icon name="external" size={14} />
+              </a>
+            </div>
+            {release.assets.length > 0 && (
+              <div className="app-storage-list" style={{ marginTop: 4 }}>
+                {release.assets.map((asset) => (
+                  <a
+                    key={asset.name}
+                    href={asset.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="app-storage-item"
+                    style={{ color: 'var(--text-primary)', textDecoration: 'none' }}
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                      <Icon name="download" size={15} />
+                      <span style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {asset.name}
+                      </span>
+                    </span>
+                    <span className="muted tabular-nums">
+                      {asset.sizeBytes > 0 ? formatBytes(asset.sizeBytes) : 'Tải'}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
 
         <section className="install-os-grid" aria-label="Hướng dẫn cài đặt theo hệ điều hành">
           {OS_GUIDES.map((guide) => {
@@ -119,10 +196,10 @@ export function InstallGuideView({ canInstallPwa, installed, onInstallPwa }: Ins
 
         <section className="card">
           <h2 className="section-title" style={{ marginBottom: 8 }}>
-            Đóng gói ứng dụng gốc từ mã nguồn
+            Cập nhật APK Android & Đóng gói từ mã nguồn
           </h2>
           <p className="section-hint">
-            Dự án đã cấu hình sẵn <strong>Electron</strong> (Windows / macOS / Linux), <strong>Capacitor</strong> (Android / iOS) và <strong>GitHub Actions</strong> tự động build khi đẩy tag phát hành.
+            CI tự động tăng <code>versionCode</code> theo semver (<code>v1.0.3 → 10003</code>) và hỗ trợ ký release bằng GitHub Secrets (<code>ANDROID_KEYSTORE_BASE64</code>) để cài đè bản mới không mất dữ liệu. Desktop workflow tự đính kèm <code>.exe</code>, <code>.dmg</code>, <code>.AppImage</code>, <code>.deb</code> vào GitHub Release khi đẩy tag <code>v*</code>.
           </p>
           <div
             style={{

@@ -1,9 +1,10 @@
-import { INSTALLED_APPS } from '../config/apps.registry';
+import { EcosystemApp, HUB_VERSION } from '../config/apps.registry';
 import { HubView, RouteState } from '../hooks/useHashRouter';
 import { AppAvatar, Icon } from './Icons';
 
 interface SidebarProps {
   route: RouteState;
+  apps: EcosystemApp[];
   splitMode: boolean;
   collapsed: boolean;
   online: boolean;
@@ -17,6 +18,7 @@ interface SidebarProps {
 
 export function Sidebar({
   route,
+  apps,
   splitMode,
   collapsed,
   online,
@@ -43,7 +45,8 @@ export function Sidebar({
         >
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, fontWeight: 700 }}>
             <img src="./icons/icon.svg" alt="" style={{ width: 32, height: 32, borderRadius: 9 }} />
-            Vanhna Hub
+            <span>Vanhna Hub</span>
+            <span className="badge badge-soft" style={{ fontSize: '0.68rem' }}>v{HUB_VERSION}</span>
           </span>
           <button type="button" className="icon-btn" onClick={onCloseDrawer} aria-label="Đóng menu">
             <Icon name="close" size={20} />
@@ -68,8 +71,9 @@ export function Sidebar({
           {!isMini && <span className="nav-label">Trang chủ</span>}
         </button>
 
-        {INSTALLED_APPS.map((app, index) => {
+        {apps.map((app, index) => {
           const active = !splitMode && route.view === 'app' && route.appId === app.id;
+          const shortcutHint = index < 9 ? ` (Alt+${index + 1})` : '';
           return (
             <button
               key={app.id}
@@ -79,7 +83,7 @@ export function Sidebar({
                 onOpenApp(app.id);
                 finish();
               }}
-              title={`${app.name} (Alt+${index + 1})`}
+              title={`${app.name}${shortcutHint}`}
             >
               <span
                 className="nav-icon-pill"
@@ -144,9 +148,12 @@ export function Sidebar({
       <div className="sidebar-footer">
         {!isMini && (
           <div className="mini-status-card">
-            <div className="mini-status-row">
-              <span className={`dot ${online ? 'dot-ok' : 'dot-warn'}`} />
-              <span>{online ? 'Sẵn sàng ngoại tuyến' : 'Đang dùng Offline'}</span>
+            <div className="mini-status-row" style={{ justifyContent: 'space-between' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+                <span className={`dot ${online ? 'dot-ok' : 'dot-warn'}`} />
+                <span>{online ? 'Trực tuyến' : 'Ngoại tuyến'}</span>
+              </span>
+              <span className="muted tabular-nums" style={{ fontSize: '0.7rem' }}>v{HUB_VERSION}</span>
             </div>
             <span className="muted">Dữ liệu nằm hoàn toàn trên thiết bị của bạn.</span>
           </div>

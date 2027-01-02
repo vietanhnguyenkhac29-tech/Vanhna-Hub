@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
-import { INSTALLED_APPS } from '../config/apps.registry';
+import { EcosystemApp } from '../config/apps.registry';
 import { AppAvatar, Icon } from './Icons';
 
 interface AppSwitcherMenuProps {
   open: boolean;
+  apps: EcosystemApp[];
   onClose: () => void;
   onNavigateHome: () => void;
   onOpenApp: (appId: string, path?: string) => void;
@@ -12,6 +13,7 @@ interface AppSwitcherMenuProps {
 
 export function AppSwitcherMenu({
   open,
+  apps,
   onClose,
   onNavigateHome,
   onOpenApp,
@@ -26,17 +28,27 @@ export function AppSwitcherMenu({
         onClose();
       }
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+      }
+    };
     window.addEventListener('mousedown', onDocClick);
-    return () => window.removeEventListener('mousedown', onDocClick);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('mousedown', onDocClick);
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [open, onClose]);
 
   if (!open) return null;
 
   return (
     <div ref={ref} className="switcher-popover" role="menu" aria-label="Chuyển nhanh ứng dụng">
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <span style={{ fontSize: 'var(--text-sm)', fontWeight: 700 }}>Vanhna Hub</span>
-        <span className="badge badge-soft">Cục bộ</span>
+        <span className="badge badge-soft">{apps.length} ứng dụng</span>
       </div>
 
       <div className="switcher-grid">
@@ -58,7 +70,7 @@ export function AppSwitcherMenu({
           <span>Trang chủ</span>
         </button>
 
-        {INSTALLED_APPS.map((app) => (
+        {apps.map((app) => (
           <button
             key={app.id}
             type="button"

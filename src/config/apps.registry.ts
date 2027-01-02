@@ -1,8 +1,64 @@
 /**
  * Vanhna Hub — Registry trung tâm của toàn bộ ứng dụng trong hệ sinh thái Vanhna.
- * Để tích hợp thêm dự án mới trong tương lai (Pocketcore_3C, Shenhe-Translate, Hosheno...),
- * chỉ cần thêm 1 entry tại đây và đồng bộ thư mục tương ứng vào public/apps/<id>/.
+ * Kiến trúc cắm-là-chạy: để tích hợp thêm app mới sau v1.0.3, chỉ cần:
+ *   1) Khai báo repo trong `apps-lock.json` và chạy `npm run sync-apps`
+ *   2) Thêm 1 entry vào `INSTALLED_APPS` dưới đây
+ * Toàn bộ Trang chủ, Sidebar, App Switcher, Tìm kiếm, Split View, Sao lưu v2,
+ * Đo dung lượng, Kiểm tra cập nhật và Đồng bộ giao diện sẽ tự hoạt động!
  */
+
+export const HUB_VERSION = '1.0.3';
+export const HUB_REPO_SLUG = 'vietanhnguyenkhac29-tech/Vanhna-Hub';
+export const HUB_RELEASES_URL = `https://github.com/${HUB_REPO_SLUG}/releases`;
+
+export type AppCategory =
+  | 'accessibility'
+  | 'utilities'
+  | 'language'
+  | 'kids'
+  | 'learning'
+  | 'health'
+  | 'other';
+
+export const APP_CATEGORY_LABELS: Record<AppCategory, string> = {
+  accessibility: 'Giao tiếp & Trợ năng',
+  utilities: 'Tiện ích hằng ngày',
+  language: 'Ngôn ngữ & Dịch thuật',
+  kids: 'Trẻ em & Gia đình',
+  learning: 'Học tập & Lập trình',
+  health: 'Sức khỏe & Nhận thức',
+  other: 'Khác'
+};
+
+export type WorkspaceMode = 'all' | 'work' | 'family';
+
+export interface WorkspaceModeSpec {
+  id: WorkspaceMode;
+  label: string;
+  description: string;
+  categories: AppCategory[];
+}
+
+export const WORKSPACE_MODES: WorkspaceModeSpec[] = [
+  {
+    id: 'all',
+    label: 'Tất cả',
+    description: 'Hiển thị đầy đủ toàn bộ ứng dụng',
+    categories: ['accessibility', 'utilities', 'language', 'kids', 'learning', 'health', 'other']
+  },
+  {
+    id: 'work',
+    label: 'Học & Làm việc',
+    description: 'Tập trung tiện ích, dịch thuật và tài liệu',
+    categories: ['utilities', 'language', 'learning']
+  },
+  {
+    id: 'family',
+    label: 'Gia đình & Sức khỏe',
+    description: 'Không gian dịu nhẹ cho trẻ nhỏ và luyện tập',
+    categories: ['accessibility', 'kids', 'health']
+  }
+];
 
 export type AppIconName =
   | 'vanhmico'
@@ -40,7 +96,12 @@ export type AppIconName =
   | 'sunCloud'
   | 'play'
   | 'chat'
-  | 'cloud';
+  | 'cloud'
+  | 'guana'
+  | 'zap'
+  | 'brain'
+  | 'wind'
+  | 'eye';
 
 export interface AppShortcut {
   id: string;
@@ -62,6 +123,9 @@ export interface EcosystemApp {
   description: string;
   version: string;
   status: 'installed' | 'planned';
+  category: AppCategory;
+  offlineMode: 'full' | 'partial';
+  offlineNote?: string;
   accentVar: string;
   softBgVar: string;
   borderVar: string;
@@ -71,11 +135,17 @@ export interface EcosystemApp {
   repoUrl?: string;
   /** Slug dạng owner/repo để kiểm tra cập nhật tự động qua GitHub API */
   repoSlug?: string;
+  /** Nhánh upstream dùng để kiểm tra cập nhật (mặc định: main) */
+  branch?: string;
   /** Commit SHA ổn định đã ghim trong apps-lock.json */
   pinnedCommit?: string;
   entryUrl: string;
   fallbackUrl?: string;
   allowPermissions: string;
+  themeAdapter?: 'vanhmico' | 'cleanbox' | 'shenhe' | 'hosheno' | 'guana';
+  embed?: {
+    extraCss?: string;
+  };
   storageKeys: {
     localStorageKeys: string[];
     localStoragePrefixes: string[];
@@ -94,6 +164,9 @@ export const INSTALLED_APPS: EcosystemApp[] = [
       'Không gian luyện nói dịu nhẹ, theo dõi khẩu hình & bàn tay trực tiếp trên thiết bị và bảng thẻ AAC ghép câu — 180 mục hướng dẫn, hỗ trợ VI / EN / JA.',
     version: 'v1.0.9',
     status: 'installed',
+    category: 'accessibility',
+    offlineMode: 'partial',
+    offlineNote: 'Giao diện & bảng thẻ AAC chạy offline; theo dõi bàn tay MediaPipe cần mạng lần đầu tải mô hình AI.',
     accentVar: 'var(--app-vanhmico)',
     softBgVar: 'var(--app-vanhmico-soft)',
     borderVar: 'var(--app-vanhmico-border)',
@@ -101,10 +174,15 @@ export const INSTALLED_APPS: EcosystemApp[] = [
     avatarUrl: './apps/vanhmico/assets/icons/icon-192.png',
     repoUrl: 'https://github.com/vietanhnguyenkhac29-tech/Vanhmico',
     repoSlug: 'vietanhnguyenkhac29-tech/Vanhmico',
+    branch: 'main',
     pinnedCommit: 'e4d0c5940d3bd1699fbe50ea8be2b51d957c92b5',
     entryUrl: './apps/vanhmico/index.html',
     fallbackUrl: 'https://vietanhnguyenkhac29-tech.github.io/Vanhmico/',
     allowPermissions: 'camera; microphone; clipboard-read; clipboard-write; autoplay; fullscreen',
+    themeAdapter: 'vanhmico',
+    embed: {
+      extraCss: '#installBar, .install-bar { display: none !important; }'
+    },
     storageKeys: {
       localStorageKeys: ['vanhmico.settings.v1'],
       localStoragePrefixes: ['vanhmico.'],
@@ -152,6 +230,8 @@ export const INSTALLED_APPS: EcosystemApp[] = [
       'Hộp công cụ xử lý nhanh chạy hoàn toàn trên trình duyệt — không gửi dữ liệu ra máy chủ, không CDN, dán ảnh bằng Ctrl+V và tìm nhanh bằng Ctrl+K.',
     version: 'v3.2.1',
     status: 'installed',
+    category: 'utilities',
+    offlineMode: 'full',
     accentVar: 'var(--app-cleanbox)',
     softBgVar: 'var(--app-cleanbox-soft)',
     borderVar: 'var(--app-cleanbox-border)',
@@ -159,17 +239,24 @@ export const INSTALLED_APPS: EcosystemApp[] = [
     avatarUrl: './apps/cleanbox/assets/icon-192.png',
     repoUrl: 'https://github.com/vietanhnguyenkhac29-tech/CleanBox',
     repoSlug: 'vietanhnguyenkhac29-tech/CleanBox',
+    branch: 'main',
     pinnedCommit: '26d4e95c4265e9329a76d68ec116afaebffd38c1',
     entryUrl: './apps/cleanbox/index.html',
     fallbackUrl: 'https://vietanhnguyenkhac29-tech.github.io/CleanBox/',
     allowPermissions: 'clipboard-read; clipboard-write; fullscreen',
+    themeAdapter: 'cleanbox',
+    embed: {
+      extraCss: [
+        '.mobile-bottom-nav { display: none !important; }',
+        '.main-area { padding-bottom: 24px !important; }'
+      ].join('\n')
+    },
     storageKeys: {
       localStorageKeys: ['cleanbox-theme', 'cleanbox-quick-note', 'cb-sidebar-collapsed'],
       localStoragePrefixes: ['cleanbox-', 'cb-'],
       indexedDbs: []
     },
     shortcuts: [
-      // --- Nhóm Văn bản (8 công cụ) ---
       {
         id: 'text-cleaner',
         label: 'Dọn rác văn bản',
@@ -243,7 +330,6 @@ export const INSTALLED_APPS: EcosystemApp[] = [
         icon: 'key',
         category: 'Văn bản'
       },
-      // --- Nhóm Ảnh & PDF (9 công cụ) ---
       {
         id: 'image-compress',
         label: 'Nén & Đổi đuôi ảnh',
@@ -326,7 +412,6 @@ export const INSTALLED_APPS: EcosystemApp[] = [
         icon: 'palette',
         category: 'Ảnh & PDF'
       },
-      // --- Nhóm Tiện ích & Dữ liệu (7 công cụ) ---
       {
         id: 'qr-generator',
         label: 'Tạo mã QR tĩnh',
@@ -400,8 +485,11 @@ export const INSTALLED_APPS: EcosystemApp[] = [
     tagline: 'Dịch thuật đa ngôn ngữ, OCR ảnh, tài liệu & Flashcard',
     description:
       'Ứng dụng dịch thuật phong cách Shenhe nhẹ nhàng: quản lý từ điển thuật ngữ riêng, đối chiếu 2 nguồn dịch, dịch ngược kiểm chứng, phiên âm Pinyin/Romaji và ôn tập Flashcard.',
-    version: 'v1.0.0',
+    version: 'v1.1.0',
     status: 'installed',
+    category: 'language',
+    offlineMode: 'partial',
+    offlineNote: 'Lịch sử & từ điển chạy offline; dịch mạng, OCR ảnh, đọc PDF/DOCX và icon CDN cần kết nối Internet.',
     accentVar: 'var(--app-shenhe)',
     softBgVar: 'var(--app-shenhe-soft)',
     borderVar: 'var(--app-shenhe-border)',
@@ -409,10 +497,15 @@ export const INSTALLED_APPS: EcosystemApp[] = [
     avatarUrl: './apps/shenhe-translate/assets/icon-192.png',
     repoUrl: 'https://github.com/vietanhnguyenkhac29-tech/Shenhe-Translate',
     repoSlug: 'vietanhnguyenkhac29-tech/Shenhe-Translate',
-    pinnedCommit: '60f2fb29aa2e522493d2b1f5191d676439d3e0cb',
+    branch: 'main',
+    pinnedCommit: 'f8f0a7fdf95921acd810b817c42584022a671e4a',
     entryUrl: './apps/shenhe-translate/index.html',
     fallbackUrl: 'https://vietanhnguyenkhac29-tech.github.io/Shenhe-Translate/',
     allowPermissions: 'camera; microphone; clipboard-read; clipboard-write; autoplay; fullscreen',
+    themeAdapter: 'shenhe',
+    embed: {
+      extraCss: '#installAppBtn, .install-app-btn { display: none !important; }'
+    },
     storageKeys: {
       localStorageKeys: ['shenheHistory', 'shenheSettings', 'shenheStats'],
       localStoragePrefixes: ['shenhe'],
@@ -423,7 +516,7 @@ export const INSTALLED_APPS: EcosystemApp[] = [
         id: 'translate-text',
         label: 'Dịch văn bản',
         description: 'Dịch đa ngôn ngữ, phiên âm & đối chiếu 2 nguồn dịch',
-        keywords: ['dich', 'translate', 'ngon ngu', 'pinyin', 'romaji', 'shenhe'],
+        keywords: ['dich', 'translate', 'ngon ngu', 'pinyin', 'romaji', 'shenhe', 'ocr', 'flashcard', 'tai lieu'],
         path: 'index.html',
         icon: 'translate',
         category: 'Shenhe Translate',
@@ -440,6 +533,9 @@ export const INSTALLED_APPS: EcosystemApp[] = [
       'Ứng dụng thời tiết trực quan phong cách pastel: đầy đủ 34 tỉnh thành Việt Nam (2025), 18 thành phố quốc tế theo đúng múi giờ địa phương, kèm 16 bài học khí tượng và đố vui.',
     version: 'v1.0.2',
     status: 'installed',
+    category: 'kids',
+    offlineMode: 'partial',
+    offlineNote: 'Cần Internet để cập nhật dữ liệu thời tiết & font chữ; giao diện luôn sẵn sàng.',
     accentVar: 'var(--app-yibohuy)',
     softBgVar: 'var(--app-yibohuy-soft)',
     borderVar: 'var(--app-yibohuy-border)',
@@ -447,10 +543,35 @@ export const INSTALLED_APPS: EcosystemApp[] = [
     avatarUrl: './apps/yibohuy/icon-192.png',
     repoUrl: 'https://github.com/vietanhnguyenkhac29-tech/YIBOHUY-the-weather-app-for-children',
     repoSlug: 'vietanhnguyenkhac29-tech/YIBOHUY-the-weather-app-for-children',
+    branch: 'main',
     pinnedCommit: '6db82e001e5f22b5721177ee59a57514067c7d37',
     entryUrl: './apps/yibohuy/index.html',
     fallbackUrl: 'https://vietanhnguyenkhac29-tech.github.io/YIBOHUY-the-weather-app-for-children/',
     allowPermissions: 'geolocation; fullscreen',
+    embed: {
+      extraCss: [
+        'html body #pwa-banner, html body .pwa-banner { display: none !important; }',
+        '@media (max-width: 768px) {',
+        '  html body nav.bottom-nav#bottom-nav, html body .bottom-nav {',
+        '    position: sticky !important;',
+        '    top: 0 !important;',
+        '    bottom: auto !important;',
+        '    left: 0 !important;',
+        '    right: 0 !important;',
+        '    width: 100% !important;',
+        '    border-top: 0 !important;',
+        '    border-bottom: 2px solid rgba(255,217,61,0.45) !important;',
+        '    padding: 0.25rem 0.5rem !important;',
+        '    box-shadow: 0 2px 10px rgba(0,0,0,0.06) !important;',
+        '    z-index: 120 !important;',
+        '  }',
+        '  html body .bottom-nav-item { flex-direction: row !important; min-height: 40px !important; gap: 6px !important; }',
+        '  html body .bottom-nav-icon { font-size: 1.05rem !important; }',
+        '  html body .bottom-nav-label { font-size: 0.82rem !important; }',
+        '  html body { padding-bottom: 18px !important; }',
+        '}'
+      ].join('\n')
+    },
     storageKeys: {
       localStorageKeys: ['pwa-dismissed'],
       localStoragePrefixes: ['yibohuy'],
@@ -461,7 +582,7 @@ export const INSTALLED_APPS: EcosystemApp[] = [
         id: 'weather-home',
         label: 'Xem thời tiết',
         description: 'Dự báo thời tiết vui nhộn & trực quan cho trẻ em',
-        keywords: ['thoi tiet', 'weather', 'nang', 'mua', 'tre em', 'yibohuy'],
+        keywords: ['thoi tiet', 'weather', 'nang', 'mua', 'tre em', 'yibohuy', 'trang phuc'],
         path: 'index.html',
         icon: 'sunCloud',
         category: 'YIBOHUY'
@@ -475,8 +596,11 @@ export const INSTALLED_APPS: EcosystemApp[] = [
     tagline: 'Cẩm nang & cuốn sách web 3D nhập môn lập trình',
     description:
       'Cẩm nang lập trình mở dạng sách lật trang toàn màn hình với 8 chủ đề đọc dịu mắt, tổng hợp 63 công nghệ thuộc 10 danh mục cốt lõi và lưu trang yêu thích cục bộ.',
-    version: 'v1.0.2',
+    version: 'v1.1.0',
     status: 'installed',
+    category: 'learning',
+    offlineMode: 'full',
+    offlineNote: 'Toàn bộ sách & bookmark lưu offline (chỉ font chữ tùy chọn tải khi có mạng).',
     accentVar: 'var(--app-hosheno)',
     softBgVar: 'var(--app-hosheno-soft)',
     borderVar: 'var(--app-hosheno-border)',
@@ -484,10 +608,12 @@ export const INSTALLED_APPS: EcosystemApp[] = [
     avatarUrl: './apps/hosheno/assets/icon-192.png',
     repoUrl: 'https://github.com/vietanhnguyenkhac29-tech/Hosheno-a-book-programmers',
     repoSlug: 'vietanhnguyenkhac29-tech/Hosheno-a-book-programmers',
-    pinnedCommit: '13257958361215f33befc17c99b6d6a13ccfd086',
+    branch: 'main',
+    pinnedCommit: '1ce5626527bf6486c363c2918a797557ff52cfee',
     entryUrl: './apps/hosheno/index.html',
     fallbackUrl: 'https://vietanhnguyenkhac29-tech.github.io/Hosheno-a-book-programmers/',
     allowPermissions: 'clipboard-read; clipboard-write; fullscreen',
+    themeAdapter: 'hosheno',
     storageKeys: {
       localStorageKeys: ['hosheno_bookmarks', 'hosheno_theme'],
       localStoragePrefixes: ['hosheno_'],
@@ -498,10 +624,111 @@ export const INSTALLED_APPS: EcosystemApp[] = [
         id: 'book-home',
         label: 'Sách lập trình',
         description: 'Tra cứu 63 tài nguyên học lập trình theo từng chương',
-        keywords: ['sach', 'lap trinh', 'tu dien', 'code', 'hoc code', 'hosheno'],
+        keywords: ['sach', 'lap trinh', 'tu dien', 'code', 'hoc code', 'hosheno', 'tai nguyen'],
         path: 'index.html',
         icon: 'book',
         category: 'Hosheno'
+      }
+    ]
+  },
+  {
+    id: 'guana',
+    name: 'Guana',
+    shortName: 'Guana',
+    tagline: '30 trò chơi y tế, nhận thức, phản xạ & hơi thở offline',
+    description:
+      'Không gian 30 trò chơi nhẹ nhàng dựa trên khoa học: phản xạ, trí nhớ làm việc, tập trung, tư duy điều hành, hơi thở điều hòa và giác quan — hỗ trợ 8 ngôn ngữ & 5 chủ đề, lưu hoàn toàn cục bộ.',
+    version: 'v1.0.2',
+    status: 'installed',
+    category: 'health',
+    offlineMode: 'full',
+    accentVar: 'var(--app-guana)',
+    softBgVar: 'var(--app-guana-soft)',
+    borderVar: 'var(--app-guana-border)',
+    icon: 'guana',
+    avatarUrl: './apps/guana/web-app-manifest-192x192.png',
+    repoUrl: 'https://github.com/vietanhnguyenkhac29-tech/Guana---Free-medical-gaming-software',
+    repoSlug: 'vietanhnguyenkhac29-tech/Guana---Free-medical-gaming-software',
+    branch: 'main',
+    pinnedCommit: 'ee3e3c0709a2d47dd797c341492bbf0c44ea6c8b',
+    entryUrl: './apps/guana/index.html',
+    fallbackUrl: 'https://vietanhnguyenkhac29-tech.github.io/Guana---Free-medical-gaming-software/',
+    allowPermissions: 'clipboard-write; autoplay; fullscreen',
+    themeAdapter: 'guana',
+    embed: {
+      extraCss: 'html { scroll-padding-top: 84px; }'
+    },
+    storageKeys: {
+      localStorageKeys: [
+        'guana_lang_v1',
+        'guana_theme_v1',
+        'guana_vol_v1',
+        'guana_muted_v1',
+        'guana_disclaimer_v1',
+        'guana_scores_v1',
+        'guana_prefs_v1',
+        'guana_favorites_v1',
+        'guana_recent_v1',
+        'guana_activity_v1'
+      ],
+      localStoragePrefixes: ['guana_'],
+      indexedDbs: []
+    },
+    shortcuts: [
+      {
+        id: 'srt',
+        label: 'Phản xạ đơn giản',
+        description: 'Đo tốc độ phản xạ thị giác theo chuẩn thí nghiệm SRT',
+        keywords: ['phan xa', 'reaction', 'srt', 'toc do', 'guana'],
+        path: 'index.html#/game/srt',
+        icon: 'zap',
+        category: 'Guana · Phản xạ'
+      },
+      {
+        id: 'corsi',
+        label: 'Chuỗi khối Corsi',
+        description: 'Luyện trí nhớ làm việc không gian với chuỗi khối phát sáng',
+        keywords: ['tri nho', 'corsi', 'memory', 'khong gian', 'guana'],
+        path: 'index.html#/game/corsi',
+        icon: 'grid',
+        category: 'Guana · Trí nhớ'
+      },
+      {
+        id: 'stroop',
+        label: 'Hiệu ứng Stroop',
+        description: 'Rèn luyện tập trung và kiểm soát xung đột màu sắc – chữ viết',
+        keywords: ['stroop', 'tap trung', 'attention', 'mau sac', 'guana'],
+        path: 'index.html#/game/stroop',
+        icon: 'brain',
+        category: 'Guana · Tập trung'
+      },
+      {
+        id: 'hanoi',
+        label: 'Tháp Hà Nội',
+        description: 'Luyện tư duy lập kế hoạch và giải quyết vấn đề từng bước',
+        keywords: ['thap ha noi', 'hanoi', 'tu duy', 'logic', 'guana'],
+        path: 'index.html#/game/hanoi',
+        icon: 'layout',
+        category: 'Guana · Tư duy'
+      },
+      {
+        id: 'boxbreath',
+        label: 'Hơi Thở Vuông',
+        description: 'Bài tập hít thở 4–4–4–4 giúp thư giãn và điều hòa nhịp tim',
+        keywords: ['hoi tho', 'box breathing', 'thu gian', 'calm', 'thien', 'guana'],
+        path: 'index.html#/game/boxbreath',
+        icon: 'wind',
+        category: 'Guana · Hơi thở',
+        defaultPinned: true
+      },
+      {
+        id: 'huesort',
+        label: 'Sắp xếp sắc màu',
+        description: 'Luyện phân biệt sắc độ và cảm nhận thị giác dịu nhẹ',
+        keywords: ['sac mau', 'hue sort', 'giac quan', 'mau sac', 'guana'],
+        path: 'index.html#/game/huesort',
+        icon: 'eye',
+        category: 'Guana · Giác quan'
       }
     ]
   }
@@ -536,6 +763,43 @@ export function getAppById(id: string): EcosystemApp | undefined {
   return INSTALLED_APPS.find((app) => app.id === id);
 }
 
+/**
+ * Trả về danh sách ứng dụng theo thứ tự người dùng đã tùy chỉnh;
+ * mọi ứng dụng mới thêm sau này tự động xuất hiện ở cuối danh sách.
+ */
+export function getOrderedApps(
+  appOrder: string[] = [],
+  options?: { hiddenAppIds?: string[]; mode?: WorkspaceMode }
+): EcosystemApp[] {
+  const map = new Map(INSTALLED_APPS.map((a) => [a.id, a]));
+  const result: EcosystemApp[] = [];
+  const seen = new Set<string>();
+
+  for (const id of appOrder) {
+    const app = map.get(id);
+    if (app && !seen.has(id)) {
+      seen.add(id);
+      result.push(app);
+    }
+  }
+  for (const app of INSTALLED_APPS) {
+    if (!seen.has(app.id)) {
+      result.push(app);
+    }
+  }
+
+  const hiddenSet = new Set(options?.hiddenAppIds || []);
+  const modeSpec = WORKSPACE_MODES.find((m) => m.id === (options?.mode || 'all')) || WORKSPACE_MODES[0];
+
+  return result.filter((app) => {
+    if (options?.hiddenAppIds && hiddenSet.has(app.id)) return false;
+    if (options?.mode && options.mode !== 'all' && !modeSpec.categories.includes(app.category)) {
+      return false;
+    }
+    return true;
+  });
+}
+
 function appendQueryParam(url: string, key: string, value?: string): string {
   if (!value) return url;
   const hashIdx = url.indexOf('#');
@@ -554,7 +818,6 @@ export function buildAppUrl(
   const entry = useLiveFallback && app.fallbackUrl ? app.fallbackUrl : app.entryUrl;
   if (!subPath) return appendQueryParam(entry, 'v', cacheBuster);
   const baseDir = entry.endsWith('/') ? entry : entry.replace(/[^/]+$/, '');
-  // Chặn path traversal hoặc giao thức ngoài
   const cleaned = subPath.replace(/^\/+/, '');
   if (/^[a-z]+:/i.test(cleaned) || cleaned.includes('..')) {
     return appendQueryParam(entry, 'v', cacheBuster);
@@ -576,7 +839,7 @@ export function getAllSearchableEntries(): SearchableEntry[] {
       category: 'Ứng dụng',
       accentVar: app.accentVar,
       softBgVar: app.softBgVar,
-      keywords: [app.id, app.name, app.tagline, 'ung dung', 'app'],
+      keywords: [app.id, app.name, app.tagline, APP_CATEGORY_LABELS[app.category], 'ung dung', 'app'],
       isAppRoot: true
     });
 
@@ -599,6 +862,15 @@ export function getAllSearchableEntries(): SearchableEntry[] {
   return entries;
 }
 
+function isSubsequence(needle: string, haystack: string): boolean {
+  if (needle.length < 3) return false;
+  let i = 0;
+  for (let j = 0; j < haystack.length && i < needle.length; j += 1) {
+    if (haystack[j] === needle[i]) i += 1;
+  }
+  return i === needle.length;
+}
+
 export function searchEntries(query: string, entries = getAllSearchableEntries()): SearchableEntry[] {
   const q = normalizeVietnamese(query);
   if (!q) return entries;
@@ -606,17 +878,19 @@ export function searchEntries(query: string, entries = getAllSearchableEntries()
 
   return entries
     .map((entry) => {
+      const titleNorm = normalizeVietnamese(entry.title);
       const haystack = normalizeVietnamese(
         [entry.title, entry.description, entry.appName, entry.category, ...entry.keywords].join(' ')
       );
-      const titleNorm = normalizeVietnamese(entry.title);
       const matchesAll = tokens.every((t) => haystack.includes(t));
-      if (!matchesAll) return null;
+      const fuzzyMatch = !matchesAll && tokens.length === 1 && isSubsequence(q, titleNorm);
+      if (!matchesAll && !fuzzyMatch) return null;
 
-      let score = 0;
+      let score = fuzzyMatch ? 5 : 10;
       if (entry.isAppRoot) score += 20;
       if (titleNorm.startsWith(q)) score += 50;
       else if (titleNorm.includes(q)) score += 30;
+      else if (normalizeVietnamese(entry.appName).includes(q)) score += 12;
       return { entry, score };
     })
     .filter((item): item is { entry: SearchableEntry; score: number } => item !== null)
@@ -634,4 +908,9 @@ export function getDefaultPinnedKeys(): string[] {
     }
   }
   return keys;
+}
+
+export function matchesAppStorageKey(app: EcosystemApp, key: string): boolean {
+  if (app.storageKeys.localStorageKeys.includes(key)) return true;
+  return app.storageKeys.localStoragePrefixes.some((prefix) => key.startsWith(prefix));
 }

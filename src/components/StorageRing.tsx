@@ -10,10 +10,9 @@ export function StorageRing({ data, size = 132 }: StorageRingProps) {
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
 
-  const userBytes = data.hubBytes + data.vanhmicoLocalBytes + data.vanhmicoIdbBytes + data.cleanboxLocalBytes;
+  const userBytes = data.totalUserBytes;
   const totalShown = Math.max(userBytes + data.cacheBytes, 1);
 
-  // Vòng ngoài thể hiện tỷ lệ phân bổ giữa Dữ liệu người dùng & Bộ đệm Offline
   const userRatio = Math.min(1, userBytes / totalShown);
   const cacheRatio = Math.min(1 - userRatio, data.cacheBytes / totalShown);
 

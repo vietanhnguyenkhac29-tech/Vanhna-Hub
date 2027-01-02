@@ -1,108 +1,117 @@
 /* ==========================================================================
-   Vanhna Hub — Design Tokens ("Vườn Số Yên Bình" / Calm Botanical Sanctuary)
-   Thiết kế nhẹ nhàng, dịu mắt khi nhìn lâu — KHÔNG trắng chói, KHÔNG đen kịt.
-   Hỗ trợ 3 chế độ màu: linen (Sáng Ấm), sepia (Đọc Lâu), dusk (Hoàng Hôn Dịu).
+   Vanhna Hub v1.0.3 — Refined Botanical Sanctuary Design Tokens
+   WCAG AA+ contrast, zero harsh white glare, zero pure black.
+   4 curated themes: linen (Sáng Ấm), sepia (Giấy Sepia), mist (Sương Xanh), dusk (Hoàng Hôn Dịu).
+   + Optional High Contrast modifier: [data-contrast="high"].
    ========================================================================== */
 
 :root,
 [data-theme="linen"] {
-  --bg-canvas: #f6f4ef;
-  --bg-subtle: #efece4;
-  --bg-surface: #fdfcf9;
-  --bg-surface-hover: #f8f6f0;
-  --bg-surface-elevated: #fffefb;
-  --bg-glass: rgba(246, 244, 239, 0.86);
-  --bg-overlay: rgba(35, 43, 40, 0.34);
+  --bg-canvas: #f5f2eb;
+  --bg-ambient: radial-gradient(960px 420px at 14% -8%, rgba(36, 100, 88, 0.055), transparent 65%),
+    radial-gradient(760px 380px at 92% 4%, rgba(79, 91, 153, 0.045), transparent 62%);
+  --bg-subtle: #ece7dc;
+  --bg-surface: #fffdf9;
+  --bg-surface-hover: #f7f4ed;
+  --bg-surface-elevated: #fffffc;
+  --bg-glass: rgba(245, 242, 235, 0.88);
+  --bg-overlay: rgba(26, 34, 31, 0.4);
 
-  --text-primary: #232b28;
-  --text-secondary: #4c5a54;
-  --text-muted: #6c7b74;
-  --text-on-accent: #fdfcf9;
+  --text-primary: #1f2825;
+  --text-secondary: #46544f;
+  --text-muted: #5f6e68;
+  --text-on-accent: #fffdf9;
 
-  --border-subtle: #e3ded2;
-  --border-strong: #cbc3b2;
+  --border-subtle: #e0dad0;
+  --border-strong: #c5bdb0;
 
-  /* Chủ đạo: Xanh ngọc xô thơm (Sage) */
-  --accent-primary: #2f6f62;
-  --accent-primary-hover: #25594f;
-  --accent-primary-soft: #e2efeb;
-  --accent-primary-border: #9ec3b8;
+  /* Chủ đạo: Xanh ngọc xô thơm đậm dịu */
+  --accent-primary: #246458;
+  --accent-primary-hover: #1c5046;
+  --accent-primary-soft: #e0efeb;
+  --accent-primary-border: #94bcb1;
 
-  /* Nhấn ứng dụng hài hòa */
-  --app-vanhmico: #2b6887;
-  --app-vanhmico-soft: #e4f0f6;
-  --app-vanhmico-border: #9ec2d5;
+  /* 6 sắc thái riêng biệt, dịu mắt cho từng ứng dụng hệ sinh thái */
+  --app-vanhmico: #22668d;
+  --app-vanhmico-soft: #e2eff6;
+  --app-vanhmico-border: #96bdd4;
 
-  --app-cleanbox: #33756c;
-  --app-cleanbox-soft: #e1f1ee;
-  --app-cleanbox-border: #9ac6bf;
+  --app-cleanbox: #1f7061;
+  --app-cleanbox-soft: #dfefeb;
+  --app-cleanbox-border: #8fc0b5;
 
-  --app-shenhe: #3b7391;
-  --app-shenhe-soft: #e4f0f7;
-  --app-shenhe-border: #a3c7dc;
+  --app-shenhe: #4f5b99;
+  --app-shenhe-soft: #e8ebf8;
+  --app-shenhe-border: #abb4dd;
 
-  --app-yibohuy: #a67527;
-  --app-yibohuy-soft: #faf1dc;
-  --app-yibohuy-border: #e1c487;
+  --app-yibohuy: #9e6514;
+  --app-yibohuy-soft: #fbf0da;
+  --app-yibohuy-border: #dfc084;
 
-  --app-hosheno: #3e5470;
-  --app-hosheno-soft: #e7ecf2;
-  --app-hosheno-border: #aebccd;
+  --app-hosheno: #5d4a7a;
+  --app-hosheno-soft: #efeaf5;
+  --app-hosheno-border: #bfb1d3;
 
-  --accent-amber: #a87228;
-  --accent-amber-soft: #faf1e1;
-  --accent-amber-border: #e0c18d;
+  --app-guana: #b0423e;
+  --app-guana-soft: #faeae9;
+  --app-guana-border: #dfaeab;
 
-  --accent-lavender: #665f87;
-  --accent-lavender-soft: #eeedf5;
-  --accent-lavender-border: #c5c0d8;
+  --accent-amber: #9c6619;
+  --accent-amber-soft: #faf0dd;
+  --accent-amber-border: #dfbd83;
 
-  --status-ok: #2e7556;
-  --status-ok-soft: #e3f2ea;
-  --status-warn: #9f6c1e;
-  --status-warn-soft: #fbf2de;
-  --status-danger: #9e4741;
-  --status-danger-soft: #f9e8e6;
+  --accent-lavender: #5d5482;
+  --accent-lavender-soft: #eeecf6;
+  --accent-lavender-border: #c2bbd8;
 
-  /* Typography (hỗ trợ đầy đủ dấu tiếng Việt offline) */
+  --status-ok: #216b4d;
+  --status-ok-soft: #e0f1e8;
+  --status-warn: #946013;
+  --status-warn-soft: #fbf0d8;
+  --status-danger: #9d3f3a;
+  --status-danger-soft: #fae7e5;
+  --status-info: #2e5d8c;
+  --status-info-soft: #e4eef7;
+
+  /* Typography — hỗ trợ đầy đủ dấu tiếng Việt 100% offline */
   --font-sans: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "Cascadia Code", "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
 
   --fs-scale: 1;
   --text-xs: calc(0.8125rem * var(--fs-scale));
   --text-sm: calc(0.9rem * var(--fs-scale));
-  --text-base: calc(0.985rem * var(--fs-scale));
+  --text-base: calc(0.975rem * var(--fs-scale));
   --text-lg: calc(1.125rem * var(--fs-scale));
-  --text-xl: calc(1.375rem * var(--fs-scale));
-  --text-2xl: calc(1.75rem * var(--fs-scale));
-  --text-hero: clamp(1.75rem, 1.35rem + 1.4vw, 2.35rem);
-  --lh-base: 1.65;
+  --text-xl: calc(1.32rem * var(--fs-scale));
+  --text-2xl: calc(1.7rem * var(--fs-scale));
+  --text-hero: clamp(1.68rem, 1.3rem + 1.35vw, 2.3rem);
+  --lh-base: 1.62;
 
   /* Nhịp thở (mặc định: thoáng đãng) */
-  --space-gap: 22px;
-  --card-pad: 26px;
+  --space-gap: 20px;
+  --card-pad: 24px;
   --card-pad-sm: 18px;
-  --section-gap: 30px;
+  --section-gap: 28px;
 
-  /* Bo góc mềm mại */
+  /* Bo góc mềm mại đồng nhất */
   --radius-xs: 10px;
   --radius-sm: 14px;
-  --radius-md: 20px;
-  --radius-lg: 26px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
   --radius-pill: 999px;
 
-  /* Bóng đổ cực dịu */
-  --shadow-xs: 0 1px 3px rgba(35, 43, 40, 0.04);
-  --shadow-soft: 0 4px 20px rgba(35, 43, 40, 0.045);
-  --shadow-float: 0 14px 36px rgba(35, 43, 40, 0.11);
-  --focus-ring: 0 0 0 3px rgba(47, 111, 98, 0.28);
+  /* Bóng đổ tầng nhẹ */
+  --shadow-xs: 0 1px 2px rgba(31, 40, 37, 0.05);
+  --shadow-soft: 0 4px 18px rgba(31, 40, 37, 0.05);
+  --shadow-float: 0 14px 36px rgba(31, 40, 37, 0.12);
+  --focus-ring: 0 0 0 3px rgba(36, 100, 88, 0.3);
 
-  /* Layout dimensions (gọn gàng, ưu tiên không gian nội dung) */
+  /* Layout dimensions */
   --topbar-h: 60px;
-  --sidebar-w: 224px;
+  --sidebar-w: 228px;
   --sidebar-w-collapsed: 64px;
-  --bottom-nav-h: 70px;
-  --container-max: 1180px;
+  --bottom-nav-h: 68px;
+  --container-max: 1220px;
 
   /* Transition */
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -110,94 +119,159 @@
   --t-base: 240ms var(--ease-soft);
 }
 
-/* Chế độ 2: Sepia Đọc Lâu */
+/* Chế độ 2: Giấy Sepia (Ấm nhẹ cho đọc lâu) */
 [data-theme="sepia"] {
-  --bg-canvas: #f2ead8;
-  --bg-subtle: #e8dec6;
-  --bg-surface: #faf4e7;
-  --bg-surface-hover: #f4ecda;
-  --bg-surface-elevated: #fcf7ec;
-  --bg-glass: rgba(242, 234, 216, 0.88);
-  --bg-overlay: rgba(46, 41, 33, 0.35);
+  --bg-canvas: #f1e8d4;
+  --bg-ambient: radial-gradient(960px 420px at 14% -8%, rgba(42, 94, 79, 0.05), transparent 65%),
+    radial-gradient(760px 380px at 90% 2%, rgba(158, 101, 20, 0.055), transparent 62%);
+  --bg-subtle: #e5dac0;
+  --bg-surface: #fbf5e8;
+  --bg-surface-hover: #f3ebda;
+  --bg-surface-elevated: #fdf8ee;
+  --bg-glass: rgba(241, 232, 212, 0.9);
+  --bg-overlay: rgba(45, 38, 28, 0.42);
 
-  --text-primary: #2e2921;
-  --text-secondary: #5a5042;
-  --text-muted: #776c5c;
-  --border-subtle: #dcd0b6;
-  --border-strong: #c2b293;
+  --text-primary: #2d261c;
+  --text-secondary: #54493b;
+  --text-muted: #6d604e;
+  --text-on-accent: #fdfaf3;
 
-  --accent-primary: #2f695b;
-  --accent-primary-hover: #255449;
-  --accent-primary-soft: #e0eae1;
-  --accent-primary-border: #99b8a9;
+  --border-subtle: #d8cbae;
+  --border-strong: #bda988;
 
-  --app-vanhmico-soft: #e2ebe9;
-  --app-cleanbox-soft: #dfeae0;
-  --accent-amber-soft: #f3e6cb;
+  --accent-primary: #2a5e4f;
+  --accent-primary-hover: #214c3f;
+  --accent-primary-soft: #dde9dd;
+  --accent-primary-border: #93b4a4;
+
+  --app-vanhmico-soft: #dfe8e7;
+  --app-cleanbox-soft: #dce8de;
+  --app-shenhe-soft: #e3e3ec;
+  --app-yibohuy-soft: #f5e6c5;
+  --app-hosheno-soft: #e8e0ea;
+  --app-guana-soft: #f2dfd8;
+  --accent-amber-soft: #f2e4c7;
+  --focus-ring: 0 0 0 3px rgba(42, 94, 79, 0.3);
 }
 
-/* Chế độ 3: Hoàng Hôn Dịu (Soft Dusk — KHÔNG đen tuyền, KHÔNG chói) */
+/* Chế độ 3: Sương Xanh (Cool Mist — Sáng thanh, hiện đại cho bàn làm việc) */
+[data-theme="mist"] {
+  --bg-canvas: #eef3f5;
+  --bg-ambient: radial-gradient(960px 420px at 12% -10%, rgba(38, 92, 120, 0.065), transparent 65%),
+    radial-gradient(740px 380px at 90% 4%, rgba(79, 91, 153, 0.05), transparent 62%);
+  --bg-subtle: #e2e9ee;
+  --bg-surface: #fafcfe;
+  --bg-surface-hover: #f1f6f9;
+  --bg-surface-elevated: #ffffff;
+  --bg-glass: rgba(238, 243, 245, 0.9);
+  --bg-overlay: rgba(22, 33, 41, 0.42);
+
+  --text-primary: #1c262d;
+  --text-secondary: #44535f;
+  --text-muted: #5b6c79;
+  --text-on-accent: #fafcfe;
+
+  --border-subtle: #d5dfe6;
+  --border-strong: #b4c3ce;
+
+  --accent-primary: #265c78;
+  --accent-primary-hover: #1d4960;
+  --accent-primary-soft: #e0edf4;
+  --accent-primary-border: #8eb7cc;
+
+  --shadow-xs: 0 1px 2px rgba(28, 38, 45, 0.05);
+  --shadow-soft: 0 4px 18px rgba(28, 38, 45, 0.055);
+  --shadow-float: 0 14px 36px rgba(28, 38, 45, 0.13);
+  --focus-ring: 0 0 0 3px rgba(38, 92, 120, 0.3);
+}
+
+/* Chế độ 4: Hoàng Hôn Dịu (Refined Soft Dusk — Tối thanh, tách lớp rõ ràng) */
 [data-theme="dusk"] {
-  --bg-canvas: #232a27;
-  --bg-subtle: #1d2321;
-  --bg-surface: #2c3430;
-  --bg-surface-hover: #333c38;
-  --bg-surface-elevated: #313a36;
-  --bg-glass: rgba(35, 42, 39, 0.88);
-  --bg-overlay: rgba(16, 20, 18, 0.54);
+  --bg-canvas: #1c2321;
+  --bg-ambient: radial-gradient(960px 420px at 14% -8%, rgba(123, 201, 183, 0.08), transparent 65%),
+    radial-gradient(760px 380px at 90% 4%, rgba(154, 168, 232, 0.065), transparent 62%);
+  --bg-subtle: #161c1a;
+  --bg-surface: #262f2c;
+  --bg-surface-hover: #2d3834;
+  --bg-surface-elevated: #2f3a36;
+  --bg-glass: rgba(28, 35, 33, 0.9);
+  --bg-overlay: rgba(10, 14, 13, 0.62);
 
-  --text-primary: #e6eae7;
-  --text-secondary: #bac4bf;
-  --text-muted: #93a09a;
-  --text-on-accent: #18221f;
+  --text-primary: #e8edea;
+  --text-secondary: #bac5c0;
+  --text-muted: #95a39d;
+  --text-on-accent: #13201c;
 
-  --border-subtle: #3a4440;
-  --border-strong: #4d5a54;
+  --border-subtle: #35413d;
+  --border-strong: #4a5a54;
 
-  --accent-primary: #72baa9;
-  --accent-primary-hover: #86c7b7;
-  --accent-primary-soft: #263e39;
-  --accent-primary-border: #426c62;
+  --accent-primary: #7bc9b7;
+  --accent-primary-hover: #90d4c4;
+  --accent-primary-soft: #213c36;
+  --accent-primary-border: #3f6f64;
 
-  --app-vanhmico: #78b5d3;
-  --app-vanhmico-soft: #243843;
-  --app-vanhmico-border: #3c5d6f;
+  --app-vanhmico: #78bae0;
+  --app-vanhmico-soft: #1f3441;
+  --app-vanhmico-border: #395e74;
 
-  --app-cleanbox: #76c0b5;
-  --app-cleanbox-soft: #233b37;
-  --app-cleanbox-border: #3e6861;
+  --app-cleanbox: #6ccab9;
+  --app-cleanbox-soft: #1e3934;
+  --app-cleanbox-border: #3a685f;
 
-  --app-shenhe: #82bad6;
-  --app-shenhe-soft: #233743;
-  --app-shenhe-border: #3d6075;
+  --app-shenhe: #9aa8e8;
+  --app-shenhe-soft: #252b44;
+  --app-shenhe-border: #46507d;
 
-  --app-yibohuy: #e5bc71;
-  --app-yibohuy-soft: #3b3222;
-  --app-yibohuy-border: #665536;
+  --app-yibohuy: #ebb964;
+  --app-yibohuy-soft: #3a2f1d;
+  --app-yibohuy-border: #695331;
 
-  --app-hosheno: #9bb4d4;
-  --app-hosheno-soft: #27313e;
-  --app-hosheno-border: #44566c;
+  --app-hosheno: #b9a5dc;
+  --app-hosheno-soft: #2e263c;
+  --app-hosheno-border: #564770;
 
-  --accent-amber: #dfb16c;
-  --accent-amber-soft: #3d3324;
-  --accent-amber-border: #665336;
+  --app-guana: #ea928c;
+  --app-guana-soft: #3d2625;
+  --app-guana-border: #6d4341;
 
-  --accent-lavender: #ada6ce;
-  --accent-lavender-soft: #323040;
-  --accent-lavender-border: #524e69;
+  --accent-amber: #e6b86a;
+  --accent-amber-soft: #3b301f;
+  --accent-amber-border: #675232;
 
-  --status-ok: #79c4a0;
-  --status-ok-soft: #233b30;
-  --status-warn: #e0b36a;
-  --status-warn-soft: #3d3322;
-  --status-danger: #e28e88;
-  --status-danger-soft: #422b29;
+  --accent-lavender: #b7aed6;
+  --accent-lavender-soft: #2e2a3d;
+  --accent-lavender-border: #524b6b;
 
-  --shadow-xs: 0 1px 4px rgba(10, 14, 12, 0.22);
-  --shadow-soft: 0 6px 24px rgba(10, 14, 12, 0.26);
-  --shadow-float: 0 16px 40px rgba(10, 14, 12, 0.36);
-  --focus-ring: 0 0 0 3px rgba(114, 186, 169, 0.34);
+  --status-ok: #78cc9f;
+  --status-ok-soft: #1e382b;
+  --status-warn: #e8b865;
+  --status-warn-soft: #3b301f;
+  --status-danger: #ec928c;
+  --status-danger-soft: #402625;
+  --status-info: #85bae6;
+  --status-info-soft: #1f3242;
+
+  --shadow-xs: 0 1px 4px rgba(8, 12, 10, 0.28);
+  --shadow-soft: 0 6px 24px rgba(8, 12, 10, 0.3);
+  --shadow-float: 0 16px 42px rgba(8, 12, 10, 0.44);
+  --focus-ring: 0 0 0 3px rgba(123, 201, 183, 0.38);
+}
+
+/* Chế độ Tương phản cao (Accessibility) */
+[data-contrast="high"] {
+  --border-subtle: var(--border-strong);
+}
+[data-contrast="high"]:not([data-theme="dusk"]) {
+  --text-primary: #111614;
+  --text-secondary: #2d3834;
+  --text-muted: #44524c;
+  --border-strong: #6d7873;
+}
+[data-contrast="high"][data-theme="dusk"] {
+  --text-primary: #f6faf8;
+  --text-secondary: #dae3df;
+  --text-muted: #b7c4be;
+  --border-strong: #7e918a;
 }
 
 /* Mật độ bố cục */
@@ -214,7 +288,7 @@
 }
 [data-font-scale="xlarge"] {
   --fs-scale: 1.18;
-  --sidebar-w: 280px;
+  --sidebar-w: 278px;
 }
 
 /* Giảm chuyển động */

@@ -20,6 +20,7 @@ declare global {
       isDesktop: boolean;
       platform: string;
       version: string;
+      setThemeBackground?: (hexColor: string) => void;
     };
     Capacitor?: {
       isNativePlatform?: () => boolean;

@@ -43,7 +43,7 @@
     // Đăng ký Service Worker cho PWA (chỉ chạy trên HTTPS hoặc localhost)
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js')
+            ((..._args) => (window.self === window.top ? navigator.serviceWorker.register(..._args) : Promise.resolve({ addEventListener() {}, removeEventListener() {}, update() { return Promise.resolve(); }, unregister() { return Promise.resolve(false); }, installing: null, waiting: null, active: null })))('./sw.js')
                 .then((reg) => {
                     reg.addEventListener('updatefound', () => {
                         const newWorker = reg.installing;

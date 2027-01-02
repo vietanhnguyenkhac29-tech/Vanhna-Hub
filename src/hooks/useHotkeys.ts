@@ -6,8 +6,15 @@ interface HotkeyHandlers {
   onGoHome: () => void;
   onOpenApp: (appId: string) => void;
   onToggleSplit: () => void;
+  onToggleFocus: () => void;
   onToggleLock: () => void;
   onEscape: () => void;
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
 }
 
 export function useHotkeys(handlers: HotkeyHandlers) {
@@ -26,6 +33,8 @@ export function useHotkeys(handlers: HotkeyHandlers) {
         return;
       }
 
+      if (isEditableTarget(event.target)) return;
+
       if (event.altKey && !event.ctrlKey && !event.metaKey) {
         if (key === '0') {
           event.preventDefault();
@@ -40,6 +49,9 @@ export function useHotkeys(handlers: HotkeyHandlers) {
         } else if (key === 's') {
           event.preventDefault();
           handlers.onToggleSplit();
+        } else if (key === 'f') {
+          event.preventDefault();
+          handlers.onToggleFocus();
         } else if (key === 'l') {
           event.preventDefault();
           handlers.onToggleLock();

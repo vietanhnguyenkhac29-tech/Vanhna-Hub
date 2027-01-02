@@ -1,7 +1,7 @@
 {
   "name": "Vanhna Hub — Không gian hệ sinh thái Vanhna",
   "short_name": "Vanhna Hub",
-  "description": "Trung tâm tổng hợp ứng dụng Vanhna (VANHMICO & CleanBox) với thiết kế dịu mắt, thoáng đãng, chạy 100% cục bộ và hỗ trợ ngoại tuyến trên mọi thiết bị.",
+  "description": "Trung tâm tổng hợp toàn bộ hệ sinh thái ứng dụng Vanhna với thiết kế dịu mắt, thoáng đãng, chạy 100% cục bộ và hỗ trợ ngoại tuyến trên mọi thiết bị.",
   "lang": "vi",
   "dir": "ltr",
   "id": "./",
@@ -10,9 +10,9 @@
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
   "orientation": "any",
-  "background_color": "#f6f4ef",
-  "theme_color": "#2f6f62",
-  "categories": ["productivity", "utilities", "education", "lifestyle"],
+  "background_color": "#f5f2eb",
+  "theme_color": "#246458",
+  "categories": ["productivity", "utilities", "education", "health", "lifestyle"],
   "icons": [
     {
       "src": "./icons/favicon-96.png",
@@ -59,9 +59,15 @@
       "url": "./index.html#app/cleanbox"
     },
     {
+      "name": "Mở Guana",
+      "short_name": "Guana",
+      "description": "30 trò chơi luyện nhận thức, phản xạ và hơi thở offline",
+      "url": "./index.html#app/guana"
+    },
+    {
       "name": "Sao lưu & Dung lượng",
       "short_name": "Sao lưu",
-      "description": "Quản lý dung lượng thiết bị và sao lưu hợp nhất",
+      "description": "Quản lý dung lượng, gói offline và sao lưu hợp nhất",
       "url": "./index.html#storage"
     }
   ]
